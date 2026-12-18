@@ -279,6 +279,9 @@ jobs:
           // Scénario B : referentiels/ injoignable -> message clair, pas de « Load failed »
           {
             const ctx = await browser.newContext();
+            // neutraliser le service worker : ses fetchs d'installation ne passent pas par page.route
+            // et mettraient referentiels/index.json en cache, faussant le scénario
+            await ctx.addInitScript(() => { if (navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.resolve(); });
             const page = await ctx.newPage();
             await page.route("**/referentiels/**", (route) => route.abort());
             await nouvelleMission(page);
