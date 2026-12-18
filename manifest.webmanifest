@@ -1,0 +1,15 @@
+{
+  "name": "Conformis — audit d'écart de conformité",
+  "short_name": "Conformis",
+  "description": "Audit de conformité ISO 27001, NIS2, RGPD, EBIOS RM pour consultant GRC/cyber. Données locales uniquement.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f7f9",
+  "theme_color": "#3545c8",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
