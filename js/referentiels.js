@@ -5,7 +5,7 @@
 "use strict";
 (function(C){
   var SRC = null;
-  function loadSources(){ if(SRC) return Promise.resolve(SRC); return fetch("referentiels/sources.json").then(function(r){ if(!r.ok) throw new Error("sources.json indisponible"); return r.json(); }).then(function(j){ SRC = j; return j; }); }
+  function loadSources(){ if(SRC) return Promise.resolve(SRC); return fetch("referentiels/index.json").then(function(r){ if(r.ok) return r.json(); return fetch("referentiels/sources.json").then(function(r2){ if(!r2.ok) throw new Error("referentiels indisponibles"); return r2.json(); }); }).then(function(j){ SRC = j; return j; }); }
   var CONTROL_KEYS = { reference_controls:1, requirements:1 };
   var SECTION_KEYS = { sections:1, "sub-sections":1, requirement_groups:1, objects:1 };
   function chapterOf(rid){ rid = (rid||"").trim(); var parts = rid.split("."); if(parts.length>=3) return parts[0]+"."+parts[1]; if(parts.length===2 && /^\d+$/.test(parts[1].trim())) return parts[0]; return rid; }
@@ -39,21 +39,24 @@
       if(frozen.length){ h += "<h2>Figés dans cette mission</h2><table><tr><th>Référentiel</th><th>Tampon</th><th>Exigences</th></tr>";
         frozen.forEach(function(id){ var r = M.refs[id]; var src2 = null; src.referentiels.forEach(function(p){ if(p.id===id) src2=p; });
           h += "<tr><td>"+C.esc(r.fr&&r.fr.name||r.meta.name)+"</td><td class=\"small\">"+C.esc(stamp(r))+"</td><td>"+r.requirement_count+"</td></tr>"; }); h += "</table>"; }
-      h += "<h2>Disponibles (conversion à l'embarquement)</h2><table><tr><th>Référentiel</th><th>Fichier source</th><th></th></tr>";
-      src.referentiels.forEach(function(p){ var isIn = !!M.refs[p.id]; h += "<tr><td>"+C.esc(p.id)+"</td><td class=\"small muted\">"+C.esc(p.file)+'</td><td><button class="'+(isIn?"ghost":"act")+'" data-add="'+p.id+'" '+(isIn?"disabled":"")+">"+(isIn?"Figé":"Embarquer")+"</button></td></tr>"; });
+      h += "<h2>Disponibles (JSON commités dans le dépôt — aucune connexion nécessaire)</h2><table><tr><th>Référentiel</th><th>Version</th><th>Publié le</th><th>Exigences</th><th></th></tr>";
+      src.referentiels.forEach(function(p){ var isIn = !!M.refs[p.id]; h += "<tr><td>"+C.esc(p.name_fr||p.name||p.id)+'<div class="small muted">'+C.esc(p.ref_id||p.id)+"</div></td><td>v"+C.esc(p.version||"?")+"</td><td>"+C.esc(p.publication_date||"n.d.")+"</td><td>"+C.esc(p.requirement_count!=null?p.requirement_count:"?")+'</td><td><button class="'+(isIn?"ghost":"act")+'" data-add="'+p.id+'" '+(isIn?"disabled":"")+">"+(isIn?"Figé":"Embarquer")+'</button> <button class="ghost" data-upd="'+p.id+'">Mettre à jour depuis la source</button></td></tr>"; });
       h += "</table><p class=\"small muted\">Source : "+C.esc(src.base)+" (projet ouvert CISO Assistant).</p></div>";
       h += '<div class="card"><h2>Chercher dans les référentiels figés</h2><label for="refQ">Recherche (identifiant ou intitulé, FR ou EN)</label><input id="refQ" placeholder="ex. A.8.25, chiffrement, sauvegarde"><div id="refRes"></div></div>';
       v.innerHTML = h;
       Array.prototype.forEach.call(v.querySelectorAll("[data-add]"), function(b){ b.addEventListener("click", function(){
         var id = b.getAttribute("data-add"); var p = null; src.referentiels.forEach(function(x){ if(x.id===id) p=x; });
-        var url = src.base + p.file; b.disabled = true; b.textContent = "Téléchargement…";
-        fetch(url).then(function(r){ if(!r.ok) throw new Error("Téléchargement impossible ("+r.status+")"); return r.text(); }).then(function(txt){
-          if(typeof jsyaml==="undefined") throw new Error("js-yaml non chargé (CDN)");
-          var lib = jsyaml.load(txt); var data = convert(lib, id, url);
-          return C.sha256Hex(JSON.stringify(data)).then(function(sha){ data.sha256 = sha; M.refs[id] = data; return C.saveCollection("refs"); });
-        }).then(function(){ C.journal("Référentiel "+id+" figé","v"+(M.refs[id]&&M.refs[id].meta.version)); C.toast("Référentiel figé"); C.show("referentiels"); }).catch(function(e){ C.toast("Erreur : "+e.message); b.disabled=false; b.textContent="Embarquer"; });
-      }); });
-      var q = document.getElementById("refQ"), res = document.getElementById("refRes");
+        b.disabled = true; b.textContent = "Chargement…";
+        var done = function(data){ return C.sha256Hex(JSON.stringify(data)).then(function(sha){ data.sha256 = sha; M.refs[id] = data; return C.saveCollection("refs"); }).then(function(){ C.journal("Référentiel "+id+" figé","v"+(M.refs[id]&&M.refs[id].meta.version)); C.toast("Référentiel figé"); C.show("referentiels"); }); };
+        if(src.base && p.file && String(p.file).indexOf(".json")<0){
+          var url = src.base + p.file;
+          fetch(url).then(function(r){ if(!r.ok) throw new Error("Téléchargement impossible ("+r.status+")"); return r.text(); }).then(function(txt){ if(typeof jsyaml==="undefined") throw new Error("js-yaml non chargé"); var lib = jsyaml.load(txt); return done(convert(lib, id, url)); }).catch(function(e){ C.toast("Erreur : "+e.message); b.disabled=false; b.textContent="Embarquer"; });
+        } else {
+          fetch("referentiels/"+(p.file||(p.id+".json"))).then(function(r){ if(!r.ok) throw new Error("Référentiel committé introuvable ("+r.status+")"); return r.json(); }).then(done).catch(function(e){ C.toast("Erreur : "+e.message); b.disabled=false; b.textContent="Embarquer"; });
+        }
+      });
+      Array.prototype.forEach.call(v.querySelectorAll("[data-upd]"), function(ub){ ub.addEventListener("click", function(){ var uid = ub.getAttribute("data-upd"); var pu = null; src.referentiels.forEach(function(x){ if(x.id===uid) pu=x; }); var uurl = src.base + pu.file; ub.disabled = true; C.toast("Mise à jour depuis la source (réseau)…"); fetch(uurl).then(function(r){ if(!r.ok) throw new Error("Téléchargement impossible ("+r.status+")"); return r.text(); }).then(function(txt){ if(typeof jsyaml==="undefined") throw new Error("js-yaml non chargé"); var lib = jsyaml.load(txt); var data = convert(lib, uid, uurl); return C.sha256Hex(JSON.stringify(data)).then(function(sha){ data.sha256 = sha; M.refs[uid] = data; return C.saveCollection("refs"); }); }).then(function(){ C.journal("Référentiel "+uid+" mis à jour depuis la source",""); C.toast("Référentiel mis à jour et figé"); C.show("referentiels"); }).catch(function(e){ C.toast("Erreur : "+e.message); ub.disabled=false; }); }); });
+      var q = document.getElementByIdvar q = document.getElementById("refQ"), res = document.getElementById("refRes");
       q.addEventListener("input", function(){ var s = C.slug(q.value); if(!s){ res.innerHTML=""; return; } var rows=""; var n=0;
         Object.keys(M.refs).forEach(function(id){ (M.refs[id].requirements||[]).forEach(function(r2){ var hay = C.slug(r2.ref_id+" "+r2.name+" "+((r2.fr&&r2.fr.name)||"")); if(hay.indexOf(s)>=0){ n++; if(n<=60) rows += "<tr><td>"+C.esc(id)+"</td><td>"+C.esc(r2.ref_id)+"</td><td>"+C.esc((r2.fr&&r2.fr.name)||r2.name)+"</td><td>"+C.esc(r2.chapter||"")+"</td></tr>"; } }); });
         res.innerHTML = n ? "<table><tr><th>Réf.</th><th>Id</th><th>Intitulé</th><th>Chapitre</th></tr>"+rows+"</table><p class=\"small muted\">"+n+" résultat(s)</p>" : "<p class=\"small muted\">Aucun résultat.</p>"; });
