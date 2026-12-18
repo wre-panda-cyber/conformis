@@ -63,6 +63,23 @@ Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (roo
 - `vendor/` contient toutes les bibliothèques (pdf.js, Tesseract.js + modèle français, mammoth, SheetJS, jsPDF, js-yaml) : aucune ressource n'est chargée depuis un CDN.
 - Test de référence à faire sur iPad/Mac : couper le Wi-Fi, activer le mode avion, recharger l'app : elle doit se charger et fonctionner (OCR inclus, modèle français embarqué).
 
+## Test hors ligne de référence
+
+Sur le Mac : couper le Wi-Fi, activer le mode avion, lancer "Lancer Conformis.command", ouvrir http://127.0.0.1:8765/ : l'app se charge. Créer une mission, embarquer ISO 27001:2022 (JSON committé, zéro réseau), ingérer un PDF texte, lancer la correspondance, produire un livrable PDF. Sur l'iPad via Jump Desktop : même parcours. Documenter tout échec dans PROGRESSION.md.
+
+## Outils Mac (dossier tools/)
+
+- serve_local.py : serveur local (voies 1 et 2), bibliothèque standard uniquement.
+- convert_referentiels.py / convert_one.py / convert_lib.py : conversion des YAML sources en JSON (exécution locale possible).
+- extract_conformis.py : dépliage d'un bundle .conformis en dossier de fichiers.
+- build_conformis.py : reconstruction inverse (dossier -> .conformis importable).
+- batch_pdf.py : extraction de gros PDF par lots (prérequis : pip install pypdf).
+- batch_ocr.py : OCR massif (prérequis : binaire tesseract avec le français, pdftoppm/poppler).
+
+## Mode LLM optionnel
+
+Désactivé par défaut. Point d'accès par défaut proposé : Ollama en local (http://127.0.0.1:11434/api/chat) — le document reste sur la machine. Tout point d'accès distant fait sortir le document de l'appareil : l'avertissement reste affiché. La clé reste stockée uniquement sur l'appareil.
+
 ## Ce qui reste à faire
 
 - Le workflow Actions « Référentiels » n'a pas encore produit referentiels/*.json sur ce dépôt : l'app n'en dépend pas (conversion sur l'appareil), vérifier l'onglet Actions si tu veux la copie JSON dans le dépôt.
