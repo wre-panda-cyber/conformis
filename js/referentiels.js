@@ -60,7 +60,9 @@
       q.addEventListener("input", function(){ var s = C.slug(q.value); if(!s){ res.innerHTML=""; return; } var rows=""; var n=0;
         Object.keys(M.refs).forEach(function(id){ (M.refs[id].requirements||[]).forEach(function(r2){ var hay = C.slug(r2.ref_id+" "+r2.name+" "+((r2.fr&&r2.fr.name)||"")); if(hay.indexOf(s)>=0){ n++; if(n<=60) rows += "<tr><td>"+C.esc(id)+"</td><td>"+C.esc(r2.ref_id)+"</td><td>"+C.esc((r2.fr&&r2.fr.name)||r2.name)+"</td><td>"+C.esc(r2.chapter||"")+"</td></tr>"; } }); });
         res.innerHTML = n ? "<table><tr><th>Réf.</th><th>Id</th><th>Intitulé</th><th>Chapitre</th></tr>"+rows+"</table><p class=\"small muted\">"+n+" résultat(s)</p>" : "<p class=\"small muted\">Aucun résultat.</p>"; });
-      /* Contrôle d'évolution : version publiée vs version figée */
+      /* Contrôle d'évolution : version publiée vs version figée.
+         Jamais en mode avion (P11) : hors ligne, on ne touche pas le réseau. */
+      if (typeof navigator !== "undefined" && navigator.onLine === false) { return Promise.resolve([]); }
       return Promise.all(frozen.map(function(id){ var p=null; src.referentiels.forEach(function(x){ if(x.id===id) p=x; }); if(!p) return null;
         return headInfo(src.base+p.file).then(function(hd){ if(hd.version && M.refs[id] && String(hd.version)!==String(M.refs[id].meta.version)){ return {id:id, v:hd.version}; } return null; }).catch(function(){ return null; });
       })).then(function(diffs){ var up = diffs.filter(Boolean); if(up.length){ var banner = '<div class="card"><span class="pill p-examen">Évolution des normes</span> '; up.forEach(function(d){ banner += "Le référentiel "+C.esc(d.id)+" est passé en v"+C.esc(d.v)+" depuis cette mission (figé : v"+C.esc(M.refs[d.id].meta.version)+"). "; }); var b2 = document.createElement("div"); b2.className="card"; b2.innerHTML = banner; v.insertBefore(b2, v.firstChild); } });
