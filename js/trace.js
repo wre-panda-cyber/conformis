@@ -43,7 +43,7 @@
   }); }});
 
   C.registerView({ id:"export", title:"Export", render:function(v){ return Promise.resolve().then(function(){
-    var h = '<div class="card"><h1>Export / import .conformis</h1><p class="small muted">Une mission = un fichier unique auto-suffisant : référentiels figés (avec versions et empreintes), documents ingérés, extractions, grille, EBIOS, livrables, journal. iPadOS : le fichier s\'exporte, se duplique dans Fichiers et se range. Sur Mac : déplier en dossier avec tools/extract_conformis.py.</p>';
+    var h = '<div class="card"><h1>Export / import .conformis</h1><p class="small muted">Une mission = un fichier unique auto-suffisant : référentiels figés (avec versions et empreintes), documents ingérés, extractions, grille, données EBIOS RM éventuelles (conservées telles quelles), livrables, journal. iPadOS : le fichier s\'exporte, se duplique dans Fichiers et se range. Sur Mac : déplier en dossier avec tools/extract_conformis.py.</p>';
     var ix = C.missionIndex();
     if(!ix.length) h += "<p>Aucune mission.</p>";
     else { h += "<table><tr><th>Mission</th><th>Client</th><th></th></tr>"; ix.forEach(function(m){ h += "<tr><td>"+C.esc(m.name)+"</td><td>"+C.esc(m.client||"")+'</td><td><button class="act" data-exp="'+m.id+'">Exporter</button></td></tr>'; }); h += "</table>"; }

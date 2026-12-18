@@ -32,7 +32,7 @@ Fichiers sources (noms exacts relevés dans le dossier) :
 - iso27001-2022.yaml (ISO/IEC 27001:2022, 93 mesures, traductions fr)
 - annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml (annexe NIS2)
 - gdpr.yaml (RGPD)
-- label-ebios-risk-manager.yaml (EBIOS RM)
+- label-ebios-risk-manager.yaml (EBIOS RM) — archivé dans archive/ebios-maquette/, plus dans la liste active
 - anssi-guide-hygiene.yaml
 - anssi-mon-aide-cyber.yaml
 
@@ -43,7 +43,7 @@ Fichiers sources (noms exacts relevés dans le dossier) :
 - M3 Ingestion — PDF texte (pdf.js), PDF scanné et photos (Tesseract.js fr), DOCX, XLSX, Markdown. Découpage en sections (fichier, page, section, texte brut), zéro perte.
 - M4 Correspondance — mots-clés, synonymes, preuves attendues confrontés aux sections ; score explicable, citation exacte. Déterministe hors ligne. Mode LLM optionnel derrière avertissement explicite. Rien d'auto-validé.
 - M5 Grille d'écart — couvert / partiel / absent / non applicable / à examiner ; justification obligatoire pour partiel et non applicable ; preuves ; taux global et par chapitre ; matrice de chaleur.
-- M6 EBIOS RM — 5 ateliers dans la mission : biens essentiels et supports, sources de risque, scénarios stratégiques, scénarios opérationnels, traitement. Échelles paramétrables, matrice de risque, registre propre à la mission.
+- M6 EBIOS RM — **RETIRÉ du périmètre (2026-12-18)** : Conformis ne fait pas d'analyse de risques. La maquette est archivée dans `archive/ebios-maquette/` ; un EBIOS RM complet vivra dans un dépôt séparé (`ebios-atelier`). Les données `ebios` d'une mission restent dans le .conformis, intactes, non modifiables ici.
 - M7 Livrables — note de cadrage, SOA, analyse d'écart, plan d'action priorisé (criticité x effort x échéance), trame de PSSI, rapport d'audit. PDF et Markdown avec frontmatter YAML (date, domaine: cyber, client, etat, tags kebab-case). Tampon des référentiels sur chaque livrable. Chaque écart cite la clause client ET l'identifiant d'exigence.
 - M8 Traçabilité — journal horodaté, empreinte des référentiels, export/import .conformis (bundle JSON unique), contrôle d'évolution des normes.
 
@@ -57,7 +57,7 @@ Fichiers sources (noms exacts relevés dans le dossier) :
 
 ## Phases
 
-P0 Coquille ; P1 Référentiels ; P2 Ingestion ; P3 Correspondance ; P4 Grille ; P5 EBIOS RM ; P6 Livrables ; P7 Traçabilité ; P8 PWA. Une branche et une pull request par phase, jamais de poussée directe sur main hors bootstrap SPEC.md.
+P0 Coquille ; P1 Référentiels ; P2 Ingestion ; P3 Correspondance ; P4 Grille ; P5 EBIOS RM (retiré P24, archivé) ; P6 Livrables ; P7 Traçabilité ; P8 PWA. Une branche et une pull request par phase, jamais de poussée directe sur main hors bootstrap SPEC.md.
 
 ## Données
 
