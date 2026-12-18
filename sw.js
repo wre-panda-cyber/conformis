@@ -2,7 +2,7 @@
    Chaque ressource est mise en cache individuellement : une ressource manquante
    (ex. referentiels/index.json si le workflow n'a pas tourné) ne bloque pas l'installation. */
 "use strict";
-var CACHE = "conformis-v10";
+var CACHE = "conformis-v11";
 var SHELL = ["./","./index.html","./css/app.css","./js/core.js","./js/missions.js","./js/referentiels.js","./js/ingestion.js","./js/matching.js","./js/grille.js","./js/ebios.js","./js/livrables.js","./js/trace.js","./js/init.js","./manifest.webmanifest","./icon.svg","./referentiels/sources.json","./vendor/pdf.min.js","./vendor/pdf.worker.min.js","./vendor/tesseract/tesseract.min.js","./vendor/tesseract/worker.min.js","./vendor/tesseract/tesseract-core-simd-lstm.wasm.js","./vendor/tesseract/tesseract-core-simd-lstm.wasm","./vendor/tesseract/tesseract-core-lstm.wasm.js","./vendor/tesseract/tesseract-core-lstm.wasm","./vendor/tesseract/tesseract-core-simd.wasm.js","./vendor/tesseract/tesseract-core-simd.wasm","./vendor/tesseract/tesseract-core.wasm.js","./vendor/tesseract/tesseract-core.wasm","./vendor/tessdata/fra.traineddata.gz","./vendor/mammoth.browser.min.js","./vendor/xlsx.full.min.js","./vendor/jspdf.umd.min.js","./vendor/jspdf.plugin.autotable.min.js","./vendor/js-yaml.min.js"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){

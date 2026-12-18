@@ -223,3 +223,87 @@ jobs:
       - name: Arreter le serveur
         if: always()
         run: kill $(cat /tmp/http.pid) 2>/dev/null || true
+
+  referentiels-erreur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installer Playwright + Chromium
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install playwright@latest >/dev/null 2>&1
+          npx playwright install --with-deps chromium
+      - name: Servir le dépôt en local
+        run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+          sleep 2
+          curl -sf http://127.0.0.1:8901/index.html >/dev/null && echo "serveur OK"
+      - name: Tests Référentiels (présents / absents / file://)
+        run: |
+          cat > test-ref.mjs <<'EOF'
+          import { chromium } from "playwright";
+          const BASE = "http://127.0.0.1:8901";
+          let failed = false;
+          const check = (c, l) => { console.log((c ? "OK" : "ECHEC") + ": " + l); if (!c) failed = true; };
+          const browser = await chromium.launch();
+
+          async function nouvelleMission(page) {
+            await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+            await page.waitForTimeout(600);
+            await page.click('button[data-v="missions"]');
+            await page.click("#mNew");
+            await page.fill("#mName", "Mission test ref");
+            await page.click("#mCreate");
+            await page.waitForSelector("#missionBadge:not(.hidden)", { timeout: 15000 });
+          }
+
+          // Scénario A : referentiels/ présents -> ISO 27001 + NIS2 chargés, pas de « Load failed »
+          {
+            const page = await browser.newPage();
+            const errs = [];
+            page.on("pageerror", (e) => errs.push(e.message));
+            await nouvelleMission(page);
+            await page.click('button[data-v="referentiels"]');
+            await page.waitForSelector('[data-add="iso27001-2022"]', { timeout: 20000 });
+            check(await page.$('[data-add="nis2-annexe"]') !== null, "NIS2 listé dans Référentiels");
+            const txt = await page.innerText("#view");
+            check(!/Load failed/i.test(txt), "aucun « Load failed » (scénario normal)");
+            check(txt.indexOf("ISO/IEC 27001:2022") >= 0 || txt.indexOf("iso27001-2022") >= 0, "ISO 27001:2022 listé");
+            await page.close();
+          }
+
+          // Scénario B : referentiels/ injoignable -> message clair, pas de « Load failed »
+          {
+            const ctx = await browser.newContext();
+            const page = await ctx.newPage();
+            await page.route("**/referentiels/**", (route) => route.abort());
+            await nouvelleMission(page);
+            await page.click('button[data-v="referentiels"]');
+            await page.waitForSelector("text=Référentiels introuvables", { timeout: 20000 });
+            const txt = await page.innerText("#view");
+            check(!/Load failed/i.test(txt), "aucun « Load failed » (dossier absent)");
+            check(txt.indexOf("referentiels/") >= 0, "message précis « Référentiels introuvables... » affiché");
+            await ctx.close();
+          }
+
+          // Scénario C : ouverture en file:// -> message dédié
+          {
+            const page = await browser.newPage();
+            await page.goto("file://" + process.cwd() + "/index.html");
+            await page.waitForTimeout(1000);
+            const body = await page.innerText("body");
+            check(/lanceur ou un serveur local/i.test(body), "message file:// affiché (lanceur/serveur local + MODE-EMPLOI)");
+            await page.close();
+          }
+
+          await browser.close();
+          process.exit(failed ? 1 : 0);
+          EOF
+          node test-ref.mjs
+      - name: Arreter le serveur
+        if: always()
+        run: kill $(cat /tmp/http.pid) 2>/dev/null || true

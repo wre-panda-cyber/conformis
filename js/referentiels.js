@@ -5,7 +5,7 @@
 "use strict";
 (function(C){
   var SRC = null;
-  function loadSources(){ if(SRC) return Promise.resolve(SRC); return fetch("referentiels/index.json").then(function(r){ if(r.ok) return r.json(); return fetch("referentiels/sources.json").then(function(r2){ if(!r2.ok) throw new Error("referentiels indisponibles"); return r2.json(); }); }).then(function(j){ SRC = j; return j; }); }
+  function loadSources(){ if(SRC) return Promise.resolve(SRC); return fetch("referentiels/index.json").then(function(r){ if(r.ok) return r.json(); return fetch("referentiels/sources.json").then(function(r2){ if(!r2.ok) throw new Error("introuvables"); return r2.json(); }); }).catch(function(){ throw new Error("Référentiels introuvables. Vérifiez que le dossier referentiels/ est à côté de index.html."); }).then(function(j){ SRC = j; return j; }); }
   var CONTROL_KEYS = { reference_controls:1, requirements:1 };
   var SECTION_KEYS = { sections:1, "sub-sections":1, requirement_groups:1, objects:1 };
   function chapterOf(rid){ rid = (rid||"").trim(); var parts = rid.split("."); if(parts.length>=3) return parts[0]+"."+parts[1]; if(parts.length===2 && /^\d+$/.test(parts[1].trim())) return parts[0]; return rid; }
@@ -32,6 +32,7 @@
 
   C.registerView({ id:"referentiels", title:"Référentiels", render:function(v){ return Promise.resolve().then(function(){
     if(!C.M){ v.innerHTML = '<div class="card"><p>Crée ou ouvre une mission d\'abord (onglet Missions).</p></div>'; return; }
+    if(location.protocol === "file:"){ v.innerHTML = '<div class="card"><h1>Référentiels</h1><p class="pill p-absent">Ouverture directe d\'un fichier</p><p>Cet outil doit être ouvert via le lanceur ou un serveur local. Sur iPad, voir <a href="docs/MODE-EMPLOI.md">docs/MODE-EMPLOI.md</a>.</p></div>'; return; }
     var M = C.M;
     return loadSources().then(function(src){
       var h = '<div class="card"><h1>Référentiels de la mission</h1><p class="small muted">Figés dans la mission (version, date, empreinte). Un audit ancien garde toujours les référentiels du jour de l\'audit. Conversion YAML sur l\'appareil, déterministe, hors ligne une fois chargés.</p>';
@@ -68,6 +69,6 @@
       return Promise.all(frozen.map(function(id){ var p=null; src.referentiels.forEach(function(x){ if(x.id===id) p=x; }); if(!p) return null;
         return headInfo(src.base+p.file).then(function(hd){ if(hd.version && M.refs[id] && String(hd.version)!==String(M.refs[id].meta.version)){ return {id:id, v:hd.version}; } return null; }).catch(function(){ return null; });
       })).then(function(diffs){ var up = diffs.filter(Boolean); if(up.length){ var banner = '<div class="card"><span class="pill p-examen">Évolution des normes</span> '; up.forEach(function(d){ banner += "Le référentiel "+C.esc(d.id)+" est passé en v"+C.esc(d.v)+" depuis cette mission (figé : v"+C.esc(M.refs[d.id].meta.version)+"). "; }); var b2 = document.createElement("div"); b2.className="card"; b2.innerHTML = banner; v.insertBefore(b2, v.firstChild); } });
-    }).catch(function(e){ v.innerHTML = '<div class="card"><h1>Référentiels</h1><p>'+C.esc(e.message)+"</p></div>"; });
+    }).catch(function(e){ v.innerHTML = '<div class="card"><h1>Référentiels</h1><p class="pill p-absent">Chargement impossible</p><p>' + C.esc(e.message) + '</p><p class="small muted">Le dossier <code>referentiels/</code> doit être à côté de <code>index.html</code>, servi par le lanceur local. Voir <a href="docs/MODE-EMPLOI.md">docs/MODE-EMPLOI.md</a>.</p></div>'; });
   }); }});
 })(CONFORMIS);
