@@ -1,7 +1,7 @@
 name: Vérifier
 on:
   push:
-    branches: [main, "vibe/**"]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
