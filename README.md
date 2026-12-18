@@ -7,6 +7,22 @@ Application web **statique, sans backend, sans build** servie par GitHub Pages. 
 - Spécification : [SPEC.md](SPEC.md)
 - Référentiels importés du projet ouvert [CISO Assistant](https://github.com/intuitem/ciso-assistant-community) (plan des normes avec traductions FR) par un script reproductible ([tools/convert_referentiels.py](tools/convert_referentiels.py)), jamais rédigés à la main.
 
+## Démarrer (Mac + iPad, sans internet)
+
+L'app est servie en local par un petit serveur Python (bibliothèque standard uniquement). GitHub Pages n'est plus utilisé : le dépôt passe en privé et l'outil doit fonctionner sans aucune connexion.
+
+1. `git clone https://github.com/wre-panda-cyber/conformis.git` puis `cd conformis`
+2. Une seule fois : `chmod +x "Lancer Conformis.command" "Lancer Conformis (LAN).command"`
+3. Double-clic sur **Lancer Conformis.command** → le Terminal affiche http://127.0.0.1:8765/
+
+**Voie 1 (recommandée, par défaut)** : le serveur écoute sur 127.0.0.1, aucune exposition réseau. Depuis l'iPad, pilote l'écran du Mac avec Jump Desktop.
+
+**Voie 2 (optionnelle)** : double-clic sur **Lancer Conformis (LAN).command** : le serveur écoute sur l'adresse LAN avec un **jeton obligatoire** (`http://<ip>:8765/?t=<jeton>`). Réseaux de confiance uniquement : le jeton circule en clair (pas de HTTPS). Jamais sur un Wi-Fi public.
+
+**Le Mac ne doit pas s'endormir pendant une mission** : System Settings > Battery, ou `caffeinate -i` dans un autre Terminal.
+
+Chaque mission est un dossier réel dans `missions/` (ex. `missions/20261218-bras-panon/` dupliqué en `missions/20270112-saint-paul/`) : l'ancienne mission conserve à jamais ses référentiels d'origine.
+
 ## Démarrer (iPad)
 
 1. Ouvre https://wre-panda-cyber.github.io/conformis/
