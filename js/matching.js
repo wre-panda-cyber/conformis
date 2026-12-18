@@ -1,6 +1,6 @@
 /* M4 — Correspondance déterministe, hors ligne, explicable.
    Pour chaque exigence figée : mots-clés (+ synonymes) confrontés aux sections ingérées,
-   score explicable, citation exacte (fichier, page/section, extrait). Rien n'est auto-validé.
+   score explicable, citation exacte (fichier, page/section, extrait). Rien n\'est auto-validé.
    Le mode LLM est OPTIONNEL et DÉSACTIVÉ par défaut ; activé, il affiche un avertissement
    explicite : le document quitte l'appareil. */
 "use strict";
@@ -91,13 +91,13 @@
   };
 
   C.registerView({ id:"correspondance", title:"Correspondance", render:function(v){ return Promise.resolve().then(function(){
-    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d'+"'"+'abord.</p></div>'; return; }
+    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var M = C.M;
     var nReq = 0; Object.keys(M.refs).forEach(function(id){ nReq += (M.refs[id].requirements||[]).length; });
     var h = '<div class="card"><h1>Correspondance exigences <-> documents</h1>';
-    h += '<p class="small muted">Moteur déterministe et hors ligne : mots-clés et synonymes extraits de chaque exigence figée, confrontés aux sections ingérées ('+M.docs.length+' document(s)). Score explicable, citation exacte. Rien n'est validé automatiquement : les propositions arrivent au statut « à examiner » dans la grille.</p>';
+    h += '<p class="small muted">Moteur déterministe et hors ligne : mots-clés et synonymes extraits de chaque exigence figée, confrontés aux sections ingérées ('+M.docs.length+' document(s)). Score explicable, citation exacte. Rien n\'est validé automatiquement : les propositions arrivent au statut « à examiner » dans la grille.</p>';
     h += '<p><button class="act" id="mRun">Lancer la correspondance ('+nReq+' exigences)</button> <span id="mProg" class="small muted"></span></p>';
-    h += '<h2>Mode LLM (optionnel, désactivé par défaut)</h2><label class="small"><input type="checkbox" id="llmOn" style="width:auto;min-height:0"> Activer le mode LLM</label><div id="llmWarn" class="hidden"><p class="pill p-absent">Avertissement</p> <p class="small">Point d'accès par défaut : Ollama EN LOCAL (http://127.0.0.1:11434/api/chat) — le document reste alors sur la machine. Tout autre point d'accès (API distante) fait sortir le document de l'appareil. Aucun appel n'est fait sans action explicite de ta part.</p><label for="llmUrl">Point d'accès API</label><input id="llmUrl" placeholder="http://127.0.0.1:11434/api/chat"><label for="llmKey">Clé API (stockée uniquement sur cet appareil)</label><input id="llmKey" type="password"></div></div>';
+    h += '<h2>Mode LLM (optionnel, d\'sactivé par d\'faut)</h2><label class="small"><input type="checkbox" id="llmOn" style="width:auto;min-height:0"> Activer le mode LLM</label><div id="llmWarn" class="hidden"><p class="pill p-absent">Avertissement</p> <p class="small">Point d\'accès par d\'faut : Ollama EN LOCAL (http://127.0.0.1:11434/api/chat) — le document reste alors sur la machine. Tout autre point d\'accès (API distante) fait sortir le document de l\'appareil. Aucun appel n\'est fait sans action explicite de ta part.</p><label for="llmUrl">Point d\'accès API</label><input id="llmUrl" placeholder="http://127.0.0.1:11434/api/chat"><label for="llmKey">Clé API (stockée uniquement sur cet appareil)</label><input id="llmKey" type="password"></div></div>';
     v.innerHTML = h;
     var llmOn = document.getElementById("llmOn"), llmWarn = document.getElementById("llmWarn");
     var saved = C.lsGet("conformis.llm", {on:false, url:"", key:""});

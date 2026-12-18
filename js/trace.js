@@ -24,7 +24,7 @@
   }
 
   C.registerView({ id:"journal", title:"Journal", render:function(v){ return Promise.resolve().then(function(){
-    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d'+"'"+'abord.</p></div>'; return; }
+    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var M = C.M;
     var h = '<div class="card"><h1>Journal de mission</h1><p class="small muted">Traçabilité inaltérable : chaque action horodatée (quoi, quand, pourquoi).</p>';
     h += '<p><button class="ghost" id="jExp">Exporter le journal (.md)</button></p></div>';
@@ -43,7 +43,7 @@
   }); }});
 
   C.registerView({ id:"export", title:"Export", render:function(v){ return Promise.resolve().then(function(){
-    var h = '<div class="card"><h1>Export / import .conformis</h1><p class="small muted">Une mission = un fichier unique auto-suffisant : référentiels figés (avec versions et empreintes), documents ingérés, extractions, grille, EBIOS, livrables, journal. iPadOS : le fichier s'exporte, se duplique dans Fichiers et se range. Sur Mac : déplier en dossier avec tools/extract_conformis.py.</p>';
+    var h = '<div class="card"><h1>Export / import .conformis</h1><p class="small muted">Une mission = un fichier unique auto-suffisant : référentiels figés (avec versions et empreintes), documents ingérés, extractions, grille, EBIOS, livrables, journal. iPadOS : le fichier s\'exporte, se duplique dans Fichiers et se range. Sur Mac : déplier en dossier avec tools/extract_conformis.py.</p>';
     var ix = C.missionIndex();
     if(!ix.length) h += "<p>Aucune mission.</p>";
     else { h += "<table><tr><th>Mission</th><th>Client</th><th></th></tr>"; ix.forEach(function(m){ h += "<tr><td>"+C.esc(m.name)+"</td><td>"+C.esc(m.client||"")+'</td><td><button class="act" data-exp="'+m.id+'">Exporter</button></td></tr>'; }); h += "</table>"; }

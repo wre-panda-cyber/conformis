@@ -88,7 +88,7 @@
   C.ingestFile = ingest;
 
   C.registerView({ id:"documents", title:"Documents", render:function(v){ return Promise.resolve().then(function(){
-    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d'+"'"+'abord.</p></div>'; return; }
+    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var M = C.M;
     var h = '<div class="card"><h1>Documents client</h1><p class="small muted">PDF texte ou scanné (OCR fr), DOCX, XLSX, images, Markdown. Découpage en sections, aucune perte : tout caractère ingéré est conservé.</p>';
     h += '<p><button class="act" id="dAdd">Ajouter des documents</button></p>';
