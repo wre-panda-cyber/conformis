@@ -1,21 +1,34 @@
 # Conformis
 
-Audit d'écart de conformité pour consultant GRC/cyber : ISO/IEC 27001:2022, NIS2, RGPD, EBIOS RM, guide hygiène ANSSI, Mon Aide Cyber.
+Outil d'audit d'écart de conformité pour consultant GRC/cyber : **ISO/IEC 27001:2022, annexe NIS2, RGPD, EBIOS RM, guide hygiène ANSSI, Mon Aide Cyber**.
 
-Application web **statique, sans backend, sans build**, servie par GitHub Pages. Cible principale : iPad Safari. Les données de mission ne quittent jamais l'appareil (localStorage + IndexedDB).
+Application web **statique, sans backend, sans build** servie par GitHub Pages. Cible principale : **iPad Safari**. Toutes les données de mission restent **sur l'appareil** (localStorage + IndexedDB) : aucune donnée client ne transite vers le dépôt ni vers un serveur.
 
-- Spécification complète : [SPEC.md](SPEC.md)
-- Référentiels importés du projet ouvert [CISO Assistant](https://github.com/intuitem/ciso-assistant-community) (plan des normes avec traductions FR), convertis par un script reproductible, jamais rédigés à la main.
+- Spécification : [SPEC.md](SPEC.md)
+- Référentiels importés du projet ouvert [CISO Assistant](https://github.com/intuitem/ciso-assistant-community) (plan des normes avec traductions FR) par un script reproductible ([tools/convert_referentiels.py](tools/convert_referentiels.py)), jamais rédigés à la main.
 
-## Installation
+## Démarrer (iPad)
 
-1. GitHub → *Settings* → *Pages* → *Deploy from a branch* → branche `main`, dossier `/ (root)`.
-2. Ouvre https://wre-panda-cyber.github.io/conformis/ sur l'iPad.
-3. « Ajouter à l'écran d'accueil » (PWA, phase 8).
+1. Ouvre https://wre-panda-cyber.github.io/conformis/
+2. Bouton Partager → **« Sur l'écran d'accueil »** (l'app s'installe, fonctionne hors ligne).
+3. Onglet **Missions** → *Nouvelle mission* : nom, client (texte libre), date.
+4. Onglet **Référentiels** → *Embarquer* : les référentiels choisis sont **figés dans la mission** avec version, date de publication, date de récupération et empreinte sha256. Un bandeau signale toute évolution postérieure de la norme.
+5. Onglet **Documents** → *Ajouter des documents* : PDF texte, PDF scanné (OCR français), photos, DOCX, XLSX/CSV, Markdown/texte. Découpage en sections, aucune perte.
+6. Onglet **Correspondance** → *Lancer la correspondance* : moteur **déterministe, hors ligne** (mots-clés + synonymes FR/EN, bonus si l'identifiant d'exigence est cité). Score explicable, citation exacte (fichier, page/section, extrait). **Rien n'est validé automatiquement** : la grille est pré-remplie au statut « à examiner ».
+7. Onglet **Grille** : statut par exigence (couvert / partiel / absent / non applicable / à examiner), **justification obligatoire** pour partiel et non applicable, taux global et par chapitre, matrice de chaleur.
+8. Onglet **EBIOS RM** : les 5 ateliers (biens essentiels et supports, sources de risque, scénarios stratégiques, scénarios opérationnels, traitement), échelles paramétrables, matrice vraisemblance x gravité, registre de la mission.
+9. Onglet **Livrables** : note de cadrage, SOA, analyse d'écart, plan d'action priorisé, trame de PSSI, rapport d'audit — en **Markdown** (frontmatter YAML, prêt pour Obsidian) et **PDF**. Chaque livrable porte le **tampon des référentiels appliqués** ; chaque écart cite la clause client **et** l'identifiant d'exigence.
+10. Onglet **Export** : la mission entière (référentiels figés, documents, grille, EBIOS, livrables, journal) s'exporte en **un seul fichier .conformis** : il se duplique et se range dans Fichiers. Sur Mac : `python3 tools/extract_conformis.py mission.conformis` le déplie en dossier.
 
-## Usage
+**Jeu d'essai complet** : [exemples/](exemples/README.md) (mission fictive Aparecio, aucun document client réel).
 
-Crée une mission (nom, client, date), embarque les référentiels (figés avec leur version), ingère les documents client, génère la correspondance déterministe, remplis la grille d'écart, pilote EBIOS RM, exporte les livrables (PDF + Markdown Obsidian), exporte la mission en fichier .conformis.
+## Pour produire un audit sans poser de question
+
+Créer la mission → embarquer ISO 27001:2022 → ingérer le CCTP du client → correspondance → passer chaque « à examiner » en statut motivé → EBIOS RM → livrables (SOA + analyse d'écart + plan d'action au minimum) → exporter .conformis (archivage) et les livrables Markdown vers Obsidian (dossier 01-project du coffre, format aaaammjj-sujet).
+
+## Installation du dépôt
+
+Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (root)`. Les référentiels JSON sont régénérés automatiquement par le workflow Actions « Référentiels » à chaque push sur main.
 
 ## État d'avancement
 
@@ -27,13 +40,11 @@ Crée une mission (nom, client, date), embarque les référentiels (figés avec 
 - [x] P5 — EBIOS RM (M6) : 5 ateliers, matrice de risque
 - [x] P6 — Livrables (M7) : cadrage, SOA, écart, plan d'action, PSSI, rapport, PDF + MD
 - [x] P7 — Traçabilité (M8) : journal, empreinte, export/import .conformis
-- [ ] P8 — PWA : service worker, hors ligne, finitions
+- [x] P8 — PWA : service worker, hors ligne, écran d'accueil
 
 ## Ce qui reste à faire
-- P1 : vérifier que le workflow Actions « Référentiels » a bien commis referentiels/*.json après la fusion.
-- P4 : jouer le jeu d'essai exemples/ pour vérifier la chaîne complète.
-- P3 : le mode LLM optionnel appelle un point d'accès configurable avec la clé stockée sur l'appareil ; il reste désactivé par défaut et avertit que le document quitte l'appareil.
-- P2 : l'OCR (PDF scanné, photos) nécessite un premier passage en ligne pour charger Tesseract.js et le modèle français (mis en cache ensuite par la PWA).
 
-- Activer GitHub Pages (Settings → Pages → main / root) : action manuelle, l'intégration GitHub ne peut pas.
-- Vérifier sur iPad (portrait, paysage, clavier virtuel ouvert) à chaque phase.
+- Vérifier sur iPad réel (portrait, paysage, clavier virtuel ouvert) : cibles >= 44 px et 16 px appliquées partout.
+- L'OCR PDF scanné et le premier chargement des CDN exigent un passage en ligne (ensuite en cache).
+- Le mode LLM reste un point d'accès configurable, désactivé par défaut, avec avertissement que le document quitte l'appareil.
+- Le plan d'action propose des actions génériques (« mettre en conformité ») : les intitulés fins restent à la plume du consultant.

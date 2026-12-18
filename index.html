@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Conformis — audit d'écart de conformité</title>
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon.svg" type="image/svg+xml">\n<meta name="theme-color" content="#3545c8">\n<link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <header>
@@ -26,5 +26,5 @@
 <script src="js/ingestion.js"></script>
 <script src="js/matching.js"></script><script src="js/grille.js"></script><script src="js/ebios.js"></script><script src="js/livrables.js"></script><script src="js/trace.js"></script>
 <script src="js/init.js"></script>
-</body>
+<script>\nif("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }\n</script>\n</body>
 </html>
