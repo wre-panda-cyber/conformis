@@ -297,9 +297,11 @@ jobs:
           {
             const page = await browser.newPage();
             await page.goto("file://" + process.cwd() + "/index.html");
-            await page.waitForTimeout(1000);
+            await page.waitForTimeout(1500);
+            const proto = await page.evaluate(() => location.protocol);
             const body = await page.innerText("body");
-            check(/lanceur ou un serveur local/i.test(body), "message file:// affiché (lanceur/serveur local + MODE-EMPLOI)");
+            console.log("file:// body (200 premiers car.):", JSON.stringify(body.slice(0, 200)));
+            check(proto === "file:" && /lanceur ou un serveur local/i.test(body), "message file:// affiché (lanceur/serveur local + MODE-EMPLOI), protocole=" + proto);
             await page.close();
           }
 
