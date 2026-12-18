@@ -1,0 +1,115 @@
+name: Vérifier
+on:
+  push:
+    branches: [main, "vibe/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  syntaxe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: node --check sur chaque fichier JS
+        run: |
+          set -e
+          fail=0
+          for f in js/*.js sw.js; do
+            echo "--- $f"
+            if ! node --check "$f"; then
+              echo "ECHEC syntaxe: $f"
+              fail=1
+            fi
+          done
+          exit $fail
+
+  integrite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aucune URL http(s) externe dans index.html, css/, js/, sw.js
+        run: |
+          set -e
+          if grep -nE 'https?://' index.html css/ js/ sw.js | grep -v '127\.0\.0\.1' | grep -v 'localhost'; then
+            echo "ECHEC: URL externe detectee"
+            exit 1
+          fi
+          echo "OK: aucune URL externe"
+      - name: Chaque src/href local de index.html existe sur le disque
+        run: |
+          set -e
+          python3 - <<'PY'
+          import re, os, sys
+          html = open("index.html", encoding="utf-8").read()
+          refs = set(re.findall(r'(?:src|href)="([^"]+)"', html))
+          fail = False
+          for r in sorted(refs):
+              if r.startswith(("http://", "https://", "data:", "#", "mailto:")):
+                  print(f"EXTERNE (interdit): {r}")
+                  fail = True
+                  continue
+              if not os.path.exists(r):
+                  print(f"MANQUANT: {r}")
+                  fail = True
+              else:
+                  print(f"OK: {r}")
+          sys.exit(1 if fail else 0)
+          PY
+
+  chargement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installer Playwright + Chromium
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install playwright@latest >/dev/null 2>&1
+          npx playwright install --with-deps chromium
+      - name: Servir le dépôt en local
+        run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+          sleep 2
+          curl -sf http://127.0.0.1:8901/index.html >/dev/null && echo "serveur OK"
+      - name: Chargement reel de la page avec Playwright
+        run: |
+          cat > /tmp/test-chargement.mjs <<'EOF'
+          import { chromium } from "playwright";
+          const errors = [];
+          const browser = await chromium.launch();
+          const page = await browser.newPage();
+          page.on("console", (msg) => {
+            if (msg.type() === "error") errors.push("console.error: " + msg.text());
+          });
+          page.on("pageerror", (err) => errors.push("pageerror: " + err.message));
+          await page.goto("http://127.0.0.1:8901/index.html", { waitUntil: "networkidle" });
+          await page.waitForTimeout(1500);
+          const type = await page.evaluate(() => typeof window.CONFORMIS);
+          const tabs = await page.evaluate(() => document.querySelectorAll("#tabs button").length);
+          const tabsText = await page.evaluate(() => document.getElementById("tabs")?.innerText || "");
+          console.log("typeof CONFORMIS =", type);
+          console.log("onglets rendus =", tabs);
+          console.log("texte onglets =", JSON.stringify(tabsText));
+          await browser.close();
+          let fail = false;
+          if (type !== "object") { console.log("ECHEC: CONFORMIS n'est pas un objet"); fail = true; }
+          if (tabs < 2) { console.log("ECHEC: moins de 2 onglets rendus"); fail = true; }
+          if (errors.length) {
+            console.log("ECHEC: " + errors.length + " erreur(s) console:");
+            errors.forEach((e) => console.log("  " + e));
+            fail = true;
+          } else {
+            console.log("OK: aucune erreur console");
+          }
+          process.exit(fail ? 1 : 0);
+          EOF
+          node /tmp/test-chargement.mjs
+      - name: Arreter le serveur
+        if: always()
+        run: kill $(cat /tmp/http.pid) 2>/dev/null || true
