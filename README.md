@@ -24,7 +24,7 @@ Crée une mission (nom, client, date), embarque les référentiels (figés avec 
 - [x] P2 — Ingestion (M3) : PDF texte/scanné, DOCX, XLSX, Markdown, découpage en sections
 - [x] P3 — Correspondance déterministe (M4) : score explicable, citations
 - [x] P4 — Grille d'écart (M5) : statuts, taux, matrice de chaleur + jeu d'essai
-- [ ] P5 — EBIOS RM (M6) : 5 ateliers, matrice de risque
+- [x] P5 — EBIOS RM (M6) : 5 ateliers, matrice de risque
 - [ ] P6 — Livrables (M7) : cadrage, SOA, écart, plan d'action, PSSI, rapport, PDF + MD
 - [ ] P7 — Traçabilité (M8) : journal, empreinte, export/import .conformis
 - [ ] P8 — PWA : service worker, hors ligne, finitions
