@@ -43,6 +43,34 @@ P0-P9 (coquille, référentiels, ingestion, correspondance, grille, EBIOS, livra
 
   **Résultat constaté** : **non exécuté** (2026-12-18 — aucun iPad disponible dans l'environnement d'exécution ; test à faire manuellement par Willy). Case non cochée.
 
+## Phases P21-P23 — fusionnées (PR #29, #30, #31, CI verte à la fusion)
+
+- [fait (CI vert, PR #29 MERGED)] P21 — `verifier.yml` déclenché sur `push(main)` + `pull_request` uniquement : plus de double exécution sur les PR `vibe/**`. Preuve : 1 seul run `pull_request` sur la branche de la PR (run 50267073208, success).
+- [fait (CI vert, PR #30 MERGED)] P22 — SPEC.md aligné sur le code : liste réelle de `vendor/` (19 fichiers, vérifiée `manifest.json` == disque), service local au lieu de GitHub Pages.
+- [partiellement vérifié, PR #31 MERGED] P23 — vérification réelle des outils (Linux, 2026-12-18) : `bash -n` OK sur les deux `.command` ; `serve_local.py` lancé pour de vrai, sortie brute :
+  ```
+  voie 127.0.0.1:8765 -> curl index.html : HTTP 200, 2119 octets ; curl vendor/pdf.min.js : HTTP 200
+  voie LAN:8766 -> sans jeton : HTTP 403 ; avec jeton (?t=...) : HTTP 200
+  serve_local.py --help / convert_referentiels.py --help / convert_one.py --help / batch_ocr.py --help : OK
+  batch_pdf.py sans pypdf : « Prérequis manquant : pip install pypdf » (comportement prévu)
+  cycle conversion YAML->JSON via convert_lib : OK (1 exigence, traduction FR, chapitre, retrieved_at)
+  cycle build_conformis.py -> .conformis -> extract_conformis.py : OK après correctif datetime (bug réel trouvé et corrigé)
+  ```
+  **Non exécuté : lancement réel sur macOS** (double-clic `.command`, `caffeinate`) — environnement Linux uniquement. P12 reste donc « partiellement vérifié », pas « fait » : l'app n'a pas été vue répondre sur 127.0.0.1 depuis macOS.
+
+## Phases P24-P29 — en revue (PR ouvertes, état = CI de la PR)
+
+- P24 (PR #32) — Retrait EBIOS RM de l'interface (archivé `archive/ebios-maquette/`, données mission conservées en lecture seule). État : écrit, CI en attente de revue.
+- P25 (PR #33) — Fix « Load failed » Référentiels (message précis, détection file://, cache sw v11, job `referentiels-erreur`). État : écrit, CI en attente.
+- P26 (PR #34) — Écran Documents vide (accueil + formats testés/non testés). État : écrit, CI en attente.
+- P27 (PR #35) — Section Diagnostic repliable + « Copier le diagnostic ». État : écrit, CI en attente.
+- P28 (PR #36) — `docs/MODE-EMPLOI.md` + `docs/GLOSSAIRE.md` + liens accueil. État : écrit, CI en attente.
+- P29 (PR #37) — Job CI `ipad-safari` (scan Safari 15, cibles 44 px, contraste AA clair/sombre) + correctif contraste sombre. État : écrit, CI en attente.
+
+## Test iPad hors ligne
+
+Procédures documentées (PR #27 MERGED) ; **résultat : non exécuté** (2026-12-18, aucun iPad dans l'environnement d'exécution) — case non cochée, voir section « mode avion sur iPad » ci-dessus et `RECETTE_IPAD.md`. L'équivalent automatisé (job `parcours hors-ligne`, 0 requête externe) est vert en CI, mais ne vaut pas un test sur iPad réel.
+
 ## Reste à faire
 
 - [ ] Test « mode avion sur iPad » ci-dessus (manuel, non exécuté).
