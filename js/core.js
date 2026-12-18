@@ -31,7 +31,7 @@ var CONFORMIS = {};
   var toastT = null;
   C.toast = function(msg){ var t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hidden"); if(toastT) clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.add("hidden"); }, 3200); };
   C.download = function(name, blob){ var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000); };
-  C.sha256Hex = function(str){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function(b){ return [\...new Uint8Array(b)].map(function(x){ return x.toString(16).padStart(2,"0"); }).join(""); }); };
+  C.sha256Hex = function(str){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function(b){ return [...new Uint8Array(b)].map(function(x){ return x.toString(16).padStart(2,"0"); }).join(""); }); };
 
   /* ---- Vues ---- */
   C.views = []; C.currentView = "missions";

@@ -79,7 +79,7 @@ jobs:
           curl -sf http://127.0.0.1:8901/index.html >/dev/null && echo "serveur OK"
       - name: Chargement reel de la page avec Playwright
         run: |
-          cat > /tmp/test-chargement.mjs <<'EOF'
+          cat > test-chargement.mjs <<'EOF'
           import { chromium } from "playwright";
           const errors = [];
           const browser = await chromium.launch();
@@ -109,7 +109,117 @@ jobs:
           }
           process.exit(fail ? 1 : 0);
           EOF
-          node /tmp/test-chargement.mjs
+          node test-chargement.mjs
+      - name: Arreter le serveur
+        if: always()
+        run: kill $(cat /tmp/http.pid) 2>/dev/null || true
+
+  parcours:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode:
+          - { name: "en-ligne", offline: "0" }
+          - { name: "hors-ligne", offline: "1" }
+    env:
+      OFFLINE: ${{ matrix.mode.offline }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installer Playwright + Chromium
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install playwright@latest >/dev/null 2>&1
+          npx playwright install --with-deps chromium
+      - name: Servir le dépôt en local
+        run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+          sleep 2
+          curl -sf http://127.0.0.1:8901/index.html >/dev/null && echo "serveur OK"
+      - name: Parcours de bout en bout (mode ${{ matrix.mode.name }})
+        run: |
+          cat > test-parcours.mjs <<'EOF'
+          import { chromium } from "playwright";
+          import fs from "fs";
+          const OFFLINE = process.env.OFFLINE === "1";
+          const BASE = "http://127.0.0.1:8901";
+          const errors = [];
+          let externalAttempts = 0;
+          let failed = false;
+          const check = (cond, label) => {
+            console.log((cond ? "OK" : "ECHEC") + ": " + label);
+            if (!cond) failed = true;
+          };
+          const browser = await chromium.launch();
+          const ctx = await browser.newContext({ acceptDownloads: true });
+          const page = await ctx.newPage();
+          if (OFFLINE) {
+            await page.route("**/*", (route) => {
+              const u = new URL(route.request().url());
+              if (u.hostname === "127.0.0.1" || u.hostname === "localhost") { route.continue(); return; }
+              externalAttempts++;
+              console.log("BLOQUÉ (hors ligne): " + route.request().url());
+              route.abort();
+            });
+          }
+          page.on("console", (m) => { if (m.type() === "error") errors.push("console.error: " + m.text()); });
+          page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+          page.on("response", (r) => { if (r.status() >= 400) console.log("HTTP " + r.status() + ": " + r.url()); });
+          await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+          await page.waitForTimeout(800);
+          check(await page.evaluate(() => typeof window.CONFORMIS) === "object", "CONFORMIS est un objet");
+          // 1. Créer une mission
+          await page.click('button[data-v="missions"]');
+          await page.click("#mNew");
+          await page.fill("#mName", "Mission CI");
+          await page.fill("#mClient", "Aparecio SARL");
+          await page.click("#mCreate");
+          await page.waitForSelector("#missionBadge:not(.hidden)", { timeout: 15000 });
+          check(true, "mission créée et ouverte");
+          // 2. Embarquer ISO 27001:2022 (JSON local)
+          await page.click('button[data-v="referentiels"]');
+          await page.waitForSelector('[data-add="iso27001-2022"]', { timeout: 15000 });
+          await page.click('[data-add="iso27001-2022"]');
+          await page.waitForSelector('[data-add="iso27001-2022"][disabled]', { timeout: 60000 });
+          await page.waitForFunction(() => /référentiel v/.test(document.getElementById("view").innerText) && /récupéré le/.test(document.getElementById("view").innerText), { timeout: 30000 });
+          const refText = await page.innerText("#view");
+          check(/référentiel v\d/.test(refText) && /récupéré le/.test(refText), "tampon du référentiel (version + date de récupération)");
+          // 3. Ingérer le CCTP du jeu d'essai
+          await page.click('button[data-v="documents"]');
+          await page.waitForSelector("#dAdd", { timeout: 15000 });
+          await page.setInputFiles("#fileInput", "exemples/documents/cctp-anonyme.md");
+          await page.waitForSelector("[data-view-doc]", { timeout: 60000 });
+          check(true, "document ingéré (exemples/documents/cctp-anonyme.md)");
+          // 4. Lancer la correspondance
+          await page.click('button[data-v="correspondance"]');
+          await page.waitForSelector("#mRun", { timeout: 15000 });
+          await page.click("#mRun");
+          await page.waitForFunction(() => { const b = document.getElementById("mRun"); return b && !b.disabled; }, { timeout: 180000 });
+          check(true, "correspondance exécutée");
+          // 5. Vérifier que la grille est remplie
+          await page.click('button[data-v="grille"]');
+          await page.waitForSelector("#gTable table tr", { timeout: 30000 });
+          const nbRows = await page.evaluate(() => document.querySelectorAll("#gTable table tr").length - 1);
+          check(nbRows > 50, "grille remplie (" + nbRows + " exigences)");
+          // 6. Générer la SOA en PDF
+          await page.click('button[data-v="livrables"]');
+          await page.waitForSelector('[data-pdf="soa"]', { timeout: 15000 });
+          const dlPromise = page.waitForEvent("download", { timeout: 30000 });
+          await page.click('[data-pdf="soa"]');
+          const download = await dlPromise;
+          const p = await download.path();
+          const size = fs.statSync(p).size;
+          check(download.suggestedFilename().endsWith(".pdf") && size > 5000, "SOA PDF produit (" + download.suggestedFilename() + ", " + size + " octets)");
+          if (OFFLINE) check(externalAttempts === 0, "aucune requête externe tentée en mode hors ligne (" + externalAttempts + ")");
+          check(errors.length === 0, "aucune erreur console" + (errors.length ? " : " + errors.join(" | ") : ""));
+          await browser.close();
+          process.exit(failed ? 1 : 0);
+          EOF
+          node test-parcours.mjs
       - name: Arreter le serveur
         if: always()
         run: kill $(cat /tmp/http.pid) 2>/dev/null || true

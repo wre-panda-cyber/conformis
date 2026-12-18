@@ -11,7 +11,7 @@
   function lv(max){ var a = []; for(var i=1;i<=max;i++) a.push({v:i,t:String(i)}); return a; }
 
   C.registerView({ id:"ebios", title:"EBIOS RM", render:function(v){ return Promise.resolve().then(function(){
-    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d'+"'"+'abord.</p></div>'; return; }
+    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var e = E(); var V = e.echelles.vraisemblance, G = e.echelles.gravite;
     function card(t,b){ return '<div class="card"><h2>'+t+'</h2>'+b+'</div>'; }
     function addBtn(kind,label){ return '<p style="margin-top:12px"><button class="act" data-add="'+kind+'">'+label+'</button></p>'; }

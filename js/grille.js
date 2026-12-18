@@ -9,7 +9,7 @@
   function byChapter(rows){ var ch = {}; rows.forEach(function(r){ if(!r.g.req) return; var c = (r.g.req.referentiel)+" / "+(r.g.req.chapter||"—"); if(!ch[c]) ch[c] = { couvert:0, partiel:0, absent:0, "non-applicable":0, "a-examiner":0, tot:0 }; ch[c][r.g.status] = (ch[c][r.g.status]||0)+1; ch[c].tot++; }); return ch; }
 
   C.registerView({ id:"grille", title:"Grille", render:function(v){ return Promise.resolve().then(function(){
-    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d'+"'"+'abord.</p></div>'; return; }
+    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var M = C.M; var rows = rowsOf();
     var t = taux(rows);
     var h = '<div class="card"><h1>Grille d'+"'"+'écart</h1>';
@@ -20,7 +20,7 @@
     h += "<h2>Matrice de chaleur par chapitre</h2><table><tr><th>Chapitre</th><th>Couvert</th><th>Partiel</th><th>Absent</th><th>NA</th><th>À ex.</th><th>Taux</th></tr>";
     chapters.forEach(function(c){ var d = ch[c]; var app = d.tot - d["non-applicable"] - d["a-examiner"]; var pct = app ? Math.round(100*(d.couvert+0.5*d.partiel)/app) : 0; h += "<tr><td>"+C.esc(c)+"</td><td>"+(d.couvert?"<b>"+d.couvert+"</b>":"0")+"</td><td>"+(d.partiel?"<b>"+d.partiel+"</b>":"0")+"</td><td>"+(d.absent?"<b>"+d.absent+"</b>":"0")+"</td><td>"+d["non-applicable"]+"</td><td>"+d["a-examiner"]+"</td><td>"+pct+" %</td></tr>"; });
     h += "</table></div>";
-    h += '<div class="card"><h2>Filtres</h2><div class="row"><div class="grow"><label for="gQ">Recherche (identifiant ou intitulé)</label><input id="gQ"></div><div class="grow"><label for="gS">Statut</label><select id="gS"><option value="">Tous</option>'+Object.keys(STATUS_LABEL).map(function(s){ return '<option value="'+s+'">'+STATUS_LABEL[s]+"</option>"; }).join("")+"</select></div></div><div id="gTable"></div></div>";
+    h += '<div class="card"><h2>Filtres</h2><div class="row"><div class="grow"><label for="gQ">Recherche (identifiant ou intitulé)</label><input id="gQ"></div><div class="grow"><label for="gS">Statut</label><select id="gS"><option value="">Tous</option>' + Object.keys(STATUS_LABEL).map(function(s){ return '<option value="'+s+'">'+STATUS_LABEL[s]+'</option>'; }).join("") + '</select></div></div><div id="gTable"></div></div>';
     v.innerHTML = h;
     var gQ = document.getElementById("gQ"), gS = document.getElementById("gS"), gT = document.getElementById("gTable");
     function draw(){ var f = C.slug(gQ.value); var sel = gS.value; var list = rows.filter(function(r){ if(sel && r.g.status!==sel) return false; if(f){ var hay = C.slug((r.g.req&&r.g.req.refId||"")+" "+(r.g.req&&r.g.req.name||"")); if(hay.indexOf(f)<0) return false; } return true; });

@@ -51,9 +51,9 @@
   }
 
   C.registerView({ id:"livrables", title:"Livrables", render:function(v){ return Promise.resolve().then(function(){
-    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d'+"'"+'abord.</p></div>'; return; }
+    if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var M = C.M;
-    var h = '<div class="card"><h1>Livrables</h1><p class="small muted">Chaque livrable porte le tampon des référentiels appliqués (référentiel, version, date de publication, date de récupération, empreinte). Markdown prêt pour Obsidian (frontmatter YAML), PDF généré sur l'appareil.</p></div>';
+    var h = '<div class="card"><h1>Livrables</h1><p class="small muted">Chaque livrable porte le tampon des référentiels appliqués (référentiel, version, date de publication, date de récupération, empreinte). Markdown prêt pour Obsidian (frontmatter YAML), PDF généré sur l\'appareil.</p></div>';
     var keys = ["note-cadrage","soa","analyse-ecart","plan-action","pssi","rapport-audit"];
     keys.forEach(function(k){ h += '<div class="card"><h2>'+GEN[k].titre+'</h2><p><button class="act" data-md="'+k+'">Markdown (.md)</button> <button class="ghost" data-pdf="'+k+'">PDF</button></p><details><summary class="small">Aperçu</summary><pre class="small" style="white-space:pre-wrap">'+C.esc(GEN[k].md(M).slice(0,4000))+"</pre></details></div>"; });
     v.innerHTML = h;
