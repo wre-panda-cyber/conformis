@@ -20,7 +20,31 @@ Journal d'avancement. Règle d'honnêteté : une phase ne porte « fait » que s
 
 P0-P9 (coquille, référentiels, ingestion, correspondance, grille, EBIOS, livrables, traçabilité, PWA) : le code existe et le parcours P16 les exerce de bout en bout (mission → référentiels → ingestion → correspondance → grille → livrables PDF), mais les phases individuelles n'ont pas de contrôle CI dédié chacune.
 
+## Test « mode avion sur iPad » — procédure manuelle (NON EXÉCUTÉ)
+
+- [ ] **Mode avion sur iPad réel — NON EXÉCUTÉ à ce jour (2026-12-18), ne pas marquer « fait » tant que non réalisé.** (Équivalent automatisé déjà vert en CI : job `parcours (hors-ligne)` de P17, 0 requête externe.)
+
+  **Prérequis** : dépôt cloné sur le Mac, `chmod +x "Lancer Conformis.command"`, iPad et Mac sur le même réseau privé (ou voie Jump Desktop), dépôt passé en privé.
+
+  **Étapes** :
+  1. Sur le Mac : double-clic `Lancer Conformis.command` (127.0.0.1:8765). Noter l'URL.
+  2. Sur l'iPad (Safari) : ouvrir l'app installée sur l'écran d'accueil (PWA) via Jump Desktop, ou la voie LAN `http://<ip>:8765/?t=<jeton>`.
+  3. Couper le Wi-Fi et le Bluetooth sur l'iPad, activer le **mode avion**. Recharger l'app (gesture de rafraîchissement).
+  4. Créer une mission (nom + client fictif, ex. « Test avion »).
+  5. Onglet Référentiels → embarquer **ISO 27001:2022** (doit venir du JSON committé, aucune requête réseau).
+  6. Onglet Documents → ingérer `exemples/documents/cctp-anonyme.md` copié dans Fichiers.
+  7. Onglet Correspondance → lancer la correspondance.
+  8. Onglet Grille → vérifier que la grille se remplit (statuts « à examiner »).
+  9. Onglet Livrables → générer la **SOA en PDF** et vérifier le téléchargement.
+  10. Tester portrait ET paysage ; vérifier cibles tactiles ≥ 44 px et champs ≥ 16 px (pas de zoom Safari à la saisie).
+  11. Désactiver le mode avion. Noter tout écart ci-dessous.
+
+  **Résultat attendu** : chaque étape 3 à 10 réussit sans aucune connexion internet, sans erreur console, sans appel réseau externe ; l'app reste utilisable en portrait et paysage.
+
+  **Résultat constaté** : **non exécuté** (2026-12-18 — aucun iPad disponible dans l'environnement d'exécution ; test à faire manuellement par Willy). Case non cochée.
+
 ## Reste à faire
 
-- Test manuel sur iPad réel (portrait/paysage, mode avion, cibles tactiles) — la CI couvre le navigateur, pas le tactile.
+- [ ] Test « mode avion sur iPad » ci-dessus (manuel, non exécuté).
+- Test manuel sur iPad réel (portrait/paysage, cibles tactiles) — la CI couvre le navigateur, pas le tactile.
 - Passage du dépôt en privé (action manuelle de Willy).
