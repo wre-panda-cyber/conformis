@@ -26,7 +26,7 @@
     function draw(){ var f = C.slug(gQ.value); var sel = gS.value; var list = rows.filter(function(r){ if(sel && r.g.status!==sel) return false; if(f){ var hay = C.slug((r.g.req&&r.g.req.refId||"")+" "+(r.g.req&&r.g.req.name||"")); if(hay.indexOf(f)<0) return false; } return true; });
       var hh = "<table><tr><th>Id</th><th>Intitulé</th><th>Statut</th><th>Justification / preuves</th></tr>";
       list.slice(0, 400).forEach(function(r){ var g = r.g; var need = (g.status==="partiel"||g.status==="non-applicable") && !(g.justification||"").trim();
-        hh += "<tr><td>"+C.esc(g.req&&g.req.refId||r.key)+"</td><td>"+C.esc(g.req&&g.g&&g.g.req&&g.g.req.name||"")+"</td>";
+        hh += "<tr><td>"+C.esc(g.req&&g.req.refId||r.key)+"</td><td>"+C.esc(g.req&&g.req.name||"")+"</td>";
         hh += '<td><select data-st="'+r.key+'">'+Object.keys(STATUS_LABEL).map(function(s){ return '<option value="'+s+'"'+(g.status===s?" selected":"")+">"+STATUS_LABEL[s]+"</option>"; }).join("")+"</select></td>";
         hh += '<td><textarea data-just="'+r.key+'" placeholder="'+(need?"Justification OBLIGATOIRE pour ce statut":"Justification")+'" style="min-height:60px">'+C.esc(g.justification||"")+"</textarea>";
         (g.preuves||[]).forEach(function(p){ hh += '<p class="small">[+] '+C.esc(p.docName)+" — "+C.esc(p.section)+" : « "+C.esc((p.snippet||"").slice(0,160))+"»</p>"; });
