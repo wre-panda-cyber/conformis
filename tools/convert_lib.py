@@ -37,7 +37,7 @@ def fr_of(node):
     return {"name": fr.get("name"), "description": fr.get("description")}
 
 
-def collect(node, out, seen):
+def collect(node, out, seen, seen_refs):
     if isinstance(node, dict):
         for key, val in node.items():
             if val is None:
@@ -46,10 +46,15 @@ def collect(node, out, seen):
                 for entry in val:
                     if isinstance(entry, dict) and entry.get("urn") and (entry.get("ref_id") or entry.get("name") or entry.get("description")):
                         urn = entry.get("urn")
+                        ref_id = entry.get("ref_id")
                         if urn:
                             if urn in seen:
                                 continue
                             seen.add(urn)
+                        if ref_id:
+                            if ref_id in seen_refs:
+                                continue
+                            seen_refs.add(ref_id)
                         out.append({
                             "urn": urn,
                             "ref_id": entry.get("ref_id"),
@@ -60,17 +65,17 @@ def collect(node, out, seen):
                             "fr": fr_of(entry),
                         })
                     else:
-                        collect(entry, out, seen)
+                        collect(entry, out, seen, seen_refs)
             elif isinstance(val, (dict, list)):
-                collect(val, out, seen)
+                collect(val, out, seen, seen_refs)
     elif isinstance(node, list):
         for entry in node:
-            collect(entry, out, seen)
+            collect(entry, out, seen, seen_refs)
 
 
 def convert(lib: dict, rid: str, url: str) -> dict:
     reqs = []
-    collect(lib, reqs, set())
+    collect(lib, reqs, set(), set())
     meta = {
         "ref_id": lib.get("ref_id"),
         "name": lib.get("name"),
