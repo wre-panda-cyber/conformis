@@ -39,7 +39,7 @@
         if(!scanned) return pages.map(function(p){ return {type:"page", label:"p. "+p.i, text:p.txt}; });
         /* PDF scanné -> OCR page par page */
         return pdf.getPage(1).then(function(p0){ return p0.getViewport({scale:1}).width; }).then(function(){
-          return Tesseract.createWorker("fra").then(function(worker){
+          return Tesseract.createWorker("fra", 1, window.CONFORMIS_TESS || {}).then(function(worker){
             function ocr(i){
               if(i > pdf.numPages) return worker.terminate().then(function(){ return pages; });
               onProg("OCR : page "+i+"/"+pdf.numPages);
@@ -73,7 +73,7 @@
       });
       return secs;
     }); }
-  function readImage(file, onProg){ onProg("OCR image (fra)…"); return Tesseract.createWorker("fra").then(function(w){ return file.arrayBuffer().then(function(b){ return w.recognize(b); }).then(function(res){ return w.terminate().then(function(){ return [{type:"section", label:"OCR", text:(res.data.text||"").trim()}]; }); }); }); }
+  function readImage(file, onProg){ onProg("OCR image (fra)…"); return Tesseract.createWorker("fra", 1, window.CONFORMIS_TESS || {}).then(function(w){ return file.arrayBuffer().then(function(b){ return w.recognize(b); }).then(function(res){ return w.terminate().then(function(){ return [{type:"section", label:"OCR", text:(res.data.text||"").trim()}]; }); }); }); }
   function readPlain(file, onProg){ onProg("Texte…"); return file.text().then(function(t){ return splitTextIntoSections(t); }); }
 
   function ingest(file, onProg){
