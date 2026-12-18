@@ -223,3 +223,84 @@ jobs:
       - name: Arreter le serveur
         if: always()
         run: kill $(cat /tmp/http.pid) 2>/dev/null || true
+
+  ipad-safari:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Scan compatibilité syntaxe Safari 15 (pas de ?., ??, replaceAll, structuredClone, Object.hasOwn, .at(, <dialog>)
+        run: |
+          set -e
+          if grep -nE '\?\.|\?\?|replaceAll|structuredClone|Object\.hasOwn|\.at\(|<dialog' js/*.js sw.js index.html; then
+            echo "ECHEC: API/syntaxe interdite (Safari 15) détectée"
+            exit 1
+          fi
+          echo "OK: aucune API interdite"
+      - name: Installer Playwright + Chromium
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install playwright@latest >/dev/null 2>&1
+          npx playwright install --with-deps chromium
+      - name: Servir le dépôt en local
+        run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+          sleep 2
+          curl -sf http://127.0.0.1:8901/index.html >/dev/null && echo "serveur OK"
+      - name: Contrôles iPad (cibles 44 px + contraste WCAG AA, clair et sombre)
+        run: |
+          cat > test-ipad.mjs <<'EOF'
+          import { chromium } from "playwright";
+          const BASE = "http://127.0.0.1:8901";
+          let failed = false;
+          const check = (c, l) => { console.log((c ? "OK" : "ECHEC") + ": " + l); if (!c) failed = true; };
+          const browser = await chromium.launch();
+          for (const scheme of ["light", "dark"]) {
+            const ctx = await browser.newContext({ colorScheme: scheme });
+            const page = await ctx.newPage();
+            await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+            await page.waitForTimeout(800);
+            // cibles tactiles >= 44 px sur tous les contrôles visibles
+            const small = await page.evaluate(() => {
+              const bad = [];
+              document.querySelectorAll("button, input, select, textarea, summary, a").forEach((el) => {
+                const r = el.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0 && (r.height < 44 || r.width < 44)) bad.push(el.tagName + "." + el.className + " " + Math.round(r.width) + "x" + Math.round(r.height));
+              });
+              return bad;
+            });
+            check(small.length === 0, "cibles tactiles >= 44x44 px (" + scheme + ")" + (small.length ? " — trop petites: " + small.join(", ") : ""));
+            // contraste WCAG AA (>= 4.5) texte normal sur boutons actifs, onglet actif, corps
+            const contrast = await page.evaluate(() => {
+              function lum(c) {
+                const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null;
+                const p = m[1].split(",").map(Number);
+                const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]);
+              }
+              function ratio(el) {
+                const cs = getComputedStyle(el);
+                const l1 = lum(cs.color), l2 = lum(cs.backgroundColor);
+                if (l1 === null || l2 === null) return null;
+                const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+                return (hi + 0.05) / (lo + 0.05);
+              }
+              const out = {};
+              const act = document.querySelector("#tabs button.on") || document.querySelector("button.act");
+              if (act) out["bouton actif"] = ratio(act);
+              out["corps"] = ratio(document.body);
+              return out;
+            });
+            for (const k in contrast) check(contrast[k] >= 4.5, "contraste AA " + k + " (" + scheme + ") = " + contrast[k].toFixed(2) + ":1");
+            await ctx.close();
+          }
+          await browser.close();
+          process.exit(failed ? 1 : 0);
+          EOF
+          node test-ipad.mjs
+      - name: Arreter le serveur
+        if: always()
+        run: kill $(cat /tmp/http.pid) 2>/dev/null || true
