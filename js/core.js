@@ -37,7 +37,7 @@ var CONFORMIS = {};
   C.views = []; C.currentView = "missions";
   C.registerView = function(v){ C.views.push(v); renderTabs(); };
   function renderTabs(){ var nav = document.getElementById("tabs"); var btns = ""; C.views.forEach(function(v){ btns += '<button role="tab" data-v="'+v.id+'" class="'+(C.currentView===v.id?"on":"")+'">'+v.title+"</button>"; }); nav.innerHTML = btns; Array.prototype.forEach.call(nav.querySelectorAll("button"), function(b){ b.addEventListener("click", function(){ C.show(b.getAttribute("data-v")); }); }); }
-  C.show = function(id){ var v = null; C.views.forEach(function(x){ if(x.id===id) v = x; }); if(!v) return; C.currentView = id; renderTabs(); document.getElementById("view").innerHTML = ""; v.render(document.getElementById("view")).then(function(){ renderTabs(); }).catch(function(e){ document.getElementById("view").innerHTML = '<div class="card">Erreur : '+C.esc(e.message)+"</div>"; }); };
+  C.show = function(id){ var v = null; C.views.forEach(function(x){ if(x.id===id) v = x; }); if(!v) return Promise.resolve(); C.currentView = id; renderTabs(); document.getElementById("view").innerHTML = ""; return v.render(document.getElementById("view")).then(function(){ renderTabs(); }).catch(function(e){ document.getElementById("view").innerHTML = '<div class="card">Erreur : '+C.esc(e.message)+"</div>"; }); };
 
   /* ---- Mission courante (en mémoire, collections persistées dans IDB) ---- */
   C.COLLECTIONS = ["refs","docs","grille","ebios","livrables"];
