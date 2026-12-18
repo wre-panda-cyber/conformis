@@ -22,7 +22,7 @@ P0-P9 (coquille, référentiels, ingestion, correspondance, grille, EBIOS, livra
 
 ## Test « mode avion sur iPad » — procédure manuelle (NON EXÉCUTÉ)
 
-- [ ] **Mode avion sur iPad réel — à exécuter, ne pas marquer « fait » tant que non réalisé.** (Équivalent automatisé déjà vert en CI : job `parcours (hors-ligne)` de P17, 0 requête externe.)
+- [ ] **Mode avion sur iPad réel — NON EXÉCUTÉ à ce jour (2026-12-18), ne pas marquer « fait » tant que non réalisé.** (Équivalent automatisé déjà vert en CI : job `parcours (hors-ligne)` de P17, 0 requête externe.)
 
   **Prérequis** : dépôt cloné sur le Mac, `chmod +x "Lancer Conformis.command"`, iPad et Mac sur le même réseau privé (ou voie Jump Desktop), dépôt passé en privé.
 
@@ -41,7 +41,7 @@ P0-P9 (coquille, référentiels, ingestion, correspondance, grille, EBIOS, livra
 
   **Résultat attendu** : chaque étape 3 à 10 réussit sans aucune connexion internet, sans erreur console, sans appel réseau externe ; l'app reste utilisable en portrait et paysage.
 
-  **Résultat constaté** : _(à remplir après exécution — date, appareil, iPadOS, écarts éventuels)_
+  **Résultat constaté** : **non exécuté** (2026-12-18 — aucun iPad disponible dans l'environnement d'exécution ; test à faire manuellement par Willy). Case non cochée.
 
 ## Reste à faire
 
