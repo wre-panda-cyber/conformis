@@ -28,7 +28,7 @@ Créer la mission → embarquer ISO 27001:2022 → ingérer le CCTP du client �
 
 ## Installation du dépôt
 
-Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (root)`. Les référentiels JSON sont régénérés automatiquement par le workflow Actions « Référentiels » à chaque push sur main.
+Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (root)`. L'app convertit les YAML sources directement sur l'appareil (js-yaml, déterministe) et les fige dans la mission ; le workflow Actions « Référentiels » produit en sus une copie JSON dans referentiels/ quand il s'exécute.
 
 ## État d'avancement
 
@@ -44,6 +44,7 @@ Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (roo
 
 ## Ce qui reste à faire
 
+- Le workflow Actions « Référentiels » n'a pas encore produit referentiels/*.json sur ce dépôt : l'app n'en dépend pas (conversion sur l'appareil), vérifier l'onglet Actions si tu veux la copie JSON dans le dépôt.
 - Vérifier sur iPad réel (portrait, paysage, clavier virtuel ouvert) : cibles >= 44 px et 16 px appliquées partout.
 - L'OCR PDF scanné et le premier chargement des CDN exigent un passage en ligne (ensuite en cache).
 - Le mode LLM reste un point d'accès configurable, désactivé par défaut, avec avertissement que le document quitte l'appareil.
