@@ -172,6 +172,7 @@ jobs:
           await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
           await page.waitForTimeout(800);
           check(await page.evaluate(() => typeof window.CONFORMIS) === "object", "CONFORMIS est un objet");
+          check(await page.$('a[href="docs/MODE-EMPLOI.md"]') !== null && await page.$('a[href="docs/GLOSSAIRE.md"]') !== null, "liens Mode d\'emploi / Glossaire présents");
           // 1. Créer une mission
           await page.click('button[data-v="missions"]');
           await page.click("#mNew");
