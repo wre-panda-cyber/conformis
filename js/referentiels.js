@@ -60,7 +60,7 @@
       /* Contrôle d'évolution : version publiée vs version figée */
       return Promise.all(frozen.map(function(id){ var p=null; src.referentiels.forEach(function(x){ if(x.id===id) p=x; }); if(!p) return null;
         return headInfo(src.base+p.file).then(function(hd){ if(hd.version && M.refs[id] && String(hd.version)!==String(M.refs[id].meta.version)){ return {id:id, v:hd.version}; } return null; }).catch(function(){ return null; });
-      })).then(function(diffs){ var up = diffs.filter(Boolean); if(up.length){ var banner = '<div class="card"><span class="pill p-examen">Évolution des normes</span> '; up.forEach(function(d){ banner += "Le référentiel "+C.esc(d.id)+" est passé en v"+C.esc(d.v)+" depuis cette mission (figé : v"+C.esc(M.refs[d.id].meta.version)+"). "; }); v.insertBefore(Object.assign(document.createElement("div"), {}), v.firstChild); var b2 = document.createElement("div"); b2.className="card"; b2.innerHTML = banner; v.insertBefore(b2, v.firstChild); } });
+      })).then(function(diffs){ var up = diffs.filter(Boolean); if(up.length){ var banner = '<div class="card"><span class="pill p-examen">Évolution des normes</span> '; up.forEach(function(d){ banner += "Le référentiel "+C.esc(d.id)+" est passé en v"+C.esc(d.v)+" depuis cette mission (figé : v"+C.esc(M.refs[d.id].meta.version)+"). "; }); var b2 = document.createElement("div"); b2.className="card"; b2.innerHTML = banner; v.insertBefore(b2, v.firstChild); } });
     }).catch(function(e){ v.innerHTML = '<div class="card"><h1>Référentiels</h1><p>'+C.esc(e.message)+"</p></div>"; });
   }); }});
 })(CONFORMIS);
