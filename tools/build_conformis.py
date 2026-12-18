@@ -58,7 +58,7 @@ def main():
         p = root / key / (key + ".json")
         if p.exists():
             data[key] = json.loads(p.read_text(encoding="utf-8"))
-    bundle = {"format": "conformis-bundle", "version": 1, "exportedAt": __import__("datetime").datetime.now(__import__("datetime").datetime.timezone.utc).isoformat(), "meta": meta, "data": data}
+    bundle = {"format": "conformis-bundle", "version": 1, "exportedAt": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(), "meta": meta, "data": data}
     dest.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
     print("Bundle écrit :", dest)
 
