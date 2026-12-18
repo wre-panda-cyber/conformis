@@ -168,6 +168,7 @@ jobs:
           }
           page.on("console", (m) => { if (m.type() === "error") errors.push("console.error: " + m.text()); });
           page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+          page.on("response", (r) => { if (r.status() >= 400) console.log("HTTP " + r.status() + ": " + r.url()); });
           await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
           await page.waitForTimeout(800);
           check(await page.evaluate(() => typeof window.CONFORMIS) === "object", "CONFORMIS est un objet");
@@ -184,8 +185,9 @@ jobs:
           await page.waitForSelector('[data-add="iso27001-2022"]', { timeout: 15000 });
           await page.click('[data-add="iso27001-2022"]');
           await page.waitForSelector('[data-add="iso27001-2022"][disabled]', { timeout: 60000 });
+          await page.waitForFunction(() => /référentiel v/.test(document.getElementById("view").innerText) && /récupéré le/.test(document.getElementById("view").innerText), { timeout: 30000 });
           const refText = await page.innerText("#view");
-          check(/référentiel v/.test(refText) && /récupéré le/.test(refText), "tampon du référentiel (version + date de récupération)");
+          check(/référentiel v\d/.test(refText) && /récupéré le/.test(refText), "tampon du référentiel (version + date de récupération)");
           // 3. Ingérer le CCTP du jeu d'essai
           await page.click('button[data-v="documents"]');
           await page.waitForSelector("#dAdd", { timeout: 15000 });
