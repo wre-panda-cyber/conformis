@@ -79,7 +79,7 @@ jobs:
           curl -sf http://127.0.0.1:8901/index.html >/dev/null && echo "serveur OK"
       - name: Chargement reel de la page avec Playwright
         run: |
-          cat > /tmp/test-chargement.mjs <<'EOF'
+          cat > test-chargement.mjs <<'EOF'
           import { chromium } from "playwright";
           const errors = [];
           const browser = await chromium.launch();
@@ -109,7 +109,7 @@ jobs:
           }
           process.exit(fail ? 1 : 0);
           EOF
-          node /tmp/test-chargement.mjs
+          node test-chargement.mjs
       - name: Arreter le serveur
         if: always()
         run: kill $(cat /tmp/http.pid) 2>/dev/null || true
