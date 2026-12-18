@@ -42,6 +42,11 @@ Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (roo
 - [x] P7 — Traçabilité (M8) : journal, empreinte, export/import .conformis
 - [x] P8 — PWA : service worker, hors ligne, écran d'accueil
 
+## Fonctionnement hors ligne (P10-P13 en cours)
+
+- `vendor/` contient toutes les bibliothèques (pdf.js, Tesseract.js + modèle français, mammoth, SheetJS, jsPDF, js-yaml) : aucune ressource n'est chargée depuis un CDN.
+- Test de référence à faire sur iPad/Mac : couper le Wi-Fi, activer le mode avion, recharger l'app : elle doit se charger et fonctionner (OCR inclus, modèle français embarqué).
+
 ## Ce qui reste à faire
 
 - Le workflow Actions « Référentiels » n'a pas encore produit referentiels/*.json sur ce dépôt : l'app n'en dépend pas (conversion sur l'appareil), vérifier l'onglet Actions si tu veux la copie JSON dans le dépôt.

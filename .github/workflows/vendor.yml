@@ -1,0 +1,80 @@
+name: Vendor
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/vendor.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Téléchargement des bibliothèques dans vendor/
+        run: |
+          set -e
+          mkdir -p vendor/tesseract vendor/tessdata
+          fetch() { # $1 = destination, $2 = url source
+            echo "vendor: $1"
+            curl -fL --retry 3 --retry-delay 2 -o "$1" "$2"
+            test -s "$1"
+          }
+          fetch vendor/pdf.min.js        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"
+          fetch vendor/pdf.worker.min.js "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+          fetch vendor/tesseract/tesseract.min.js "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+          fetch vendor/tesseract/worker.min.js    "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js"
+          fetch vendor/tesseract/tesseract-core-simd-lstm.wasm.js "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js"
+          fetch vendor/tesseract/tesseract-core-simd-lstm.wasm    "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm"
+          fetch vendor/tesseract/tesseract-core-lstm.wasm.js     "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js"
+          fetch vendor/tesseract/tesseract-core-lstm.wasm        "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm"
+          fetch vendor/tesseract/tesseract-core-simd.wasm.js     "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd.wasm.js"
+          fetch vendor/tesseract/tesseract-core-simd.wasm        "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd.wasm"
+          fetch vendor/tesseract/tesseract-core.wasm.js          "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core.wasm.js"
+          fetch vendor/tesseract/tesseract-core.wasm             "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core.wasm"
+          fetch vendor/tessdata/fra.traineddata.gz "https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra@1.0.0/4.0.0_best_int/fra.traineddata.gz"
+          fetch vendor/mammoth.browser.min.js "https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"
+          fetch vendor/xlsx.full.min.js         "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
+          fetch vendor/jspdf.umd.min.js         "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"
+          fetch vendor/jspdf.plugin.autotable.min.js "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"
+          fetch vendor/js-yaml.min.js           "https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"
+      - name: Manifeste des versions
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, pathlib
+          files = {
+            "pdf.min.js": ("pdfjs-dist@3.11.174/build/pdf.min.js", "pdf.js 3.11.174"),
+            "pdf.worker.min.js": ("pdfjs-dist@3.11.174/build/pdf.worker.min.js", "pdf.js worker 3.11.174"),
+            "tesseract/tesseract.min.js": ("tesseract.js@5.1.1/dist/tesseract.min.js", "Tesseract.js 5.1.1"),
+            "tesseract/worker.min.js": ("tesseract.js@5.1.1/dist/worker.min.js", "Tesseract.js worker 5.1.1"),
+            "tesseract/tesseract-core-simd-lstm.wasm.js": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core-simd-lstm.wasm": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core-lstm.wasm.js": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core-lstm.wasm": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core-simd.wasm.js": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core-simd.wasm": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core.wasm.js": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tesseract/tesseract-core.wasm": ("tesseract.js-core@5.1.1", "Tesseract.js core 5.1.1"),
+            "tessdata/fra.traineddata.gz": ("@tesseract.js-data/fra@1.0.0/4.0.0_best_int", "modèle OCR français best_int"),
+            "mammoth.browser.min.js": ("mammoth@1.9.0", "mammoth 1.9.0"),
+            "xlsx.full.min.js": ("xlsx@0.18.5", "SheetJS 0.18.5"),
+            "jspdf.umd.min.js": ("jspdf@2.5.1", "jsPDF 2.5.1"),
+            "jspdf.plugin.autotable.min.js": ("jspdf-autotable@3.8.2", "jspdf-autotable 3.8.2"),
+            "js-yaml.min.js": ("js-yaml@4.1.0", "js-yaml 4.1.0"),
+          }
+          base = "https://cdn.jsdelivr.net/npm/"
+          out = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "files": []}
+          for rel, (src, version) in sorted(files.items()):
+            p = pathlib.Path("vendor") / rel
+            if not p.exists():
+              continue
+            out["files"].append({"file": "vendor/" + rel, "source_package": src, "source_url": base + src.split("@")[0] + "@" + src.split("@")[1].split("/")[0] + "/" + (src.split("/", 1)[1] if "/" in src.split("@")[1] else ""), "version": version, "size_bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+          pathlib.Path("vendor/manifest.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+          print("manifeste :", len(out["files"]), "fichiers vendorisés")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/
+          git diff --cached --quiet || (git commit -m "chore(vendor): bibliothèques vendorisées pour un fonctionnement 100% hors ligne" && git push)
