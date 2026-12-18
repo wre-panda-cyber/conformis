@@ -21,7 +21,7 @@ Crée une mission (nom, client, date), embarque les référentiels (figés avec 
 
 - [x] P0 — Coquille : navigation, création/ouverture/duplication de mission (M1)
 - [x] P1 — Référentiels figés (M2) : conversion YAML -> JSON, embarquement, contrôle de version
-- [ ] P2 — Ingestion (M3) : PDF texte/scanné, DOCX, XLSX, Markdown, découpage en sections
+- [x] P2 — Ingestion (M3) : PDF texte/scanné, DOCX, XLSX, Markdown, découpage en sections
 - [ ] P3 — Correspondance déterministe (M4) : score explicable, citations
 - [ ] P4 — Grille d'écart (M5) : statuts, taux, matrice de chaleur + jeu d'essai
 - [ ] P5 — EBIOS RM (M6) : 5 ateliers, matrice de risque
@@ -31,6 +31,7 @@ Crée une mission (nom, client, date), embarque les référentiels (figés avec 
 
 ## Ce qui reste à faire
 - P1 : vérifier que le workflow Actions « Référentiels » a bien commis referentiels/*.json après la fusion.
+- P2 : l'OCR (PDF scanné, photos) nécessite un premier passage en ligne pour charger Tesseract.js et le modèle français (mis en cache ensuite par la PWA).
 
 - Activer GitHub Pages (Settings → Pages → main / root) : action manuelle, l'intégration GitHub ne peut pas.
 - Vérifier sur iPad (portrait, paysage, clavier virtuel ouvert) à chaque phase.
