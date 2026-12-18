@@ -32,7 +32,7 @@ def main():
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / (args.id + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
-    (out / (args.id + ".meta.json")).write_text(json.dumps(lib.meta_fragment(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / (args.id + ".meta.json")).write_text(json.dumps(lib.meta_fragment(data), ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
     print(args.id, "->", data["requirement_count"], "exigences", file=sys.stderr)
 
 if __name__ == "__main__":
