@@ -28,7 +28,7 @@ Créer la mission → embarquer ISO 27001:2022 → ingérer le CCTP du client �
 
 ## Installation du dépôt
 
-Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (root)`. L'app convertit les YAML sources directement sur l'appareil (js-yaml, déterministe) et les fige dans la mission ; le workflow Actions « Référentiels » produit en sus une copie JSON dans referentiels/ quand il s'exécute.
+Pages : *Settings* → *Pages* → *Deploy from a branch* → `main` → `/ (root)`. Les référentiels sont COMMITÉS dans `referentiels/*.json` (régénérés par le workflow Actions, une tâche par source) : l'embarquement dans une mission se fait sans aucune connexion. Le bouton « Mettre à jour depuis la source » est le seul à toucher le réseau, sur clic explicite.
 
 ## État d'avancement
 

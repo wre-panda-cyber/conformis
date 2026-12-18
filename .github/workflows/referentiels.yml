@@ -2,22 +2,66 @@ name: Référentiels
 on:
   push:
     branches: [main]
+    paths: [".github/workflows/referentiels.yml", "tools/convert_lib.py", "tools/convert_one.py", "tools/convert_referentiels.py"]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   convert:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: iso27001-2022, file: iso27001-2022.yaml }
+          - { id: nis2-annexe, file: annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml }
+          - { id: rgpd, file: gdpr.yaml }
+          - { id: ebios-rm, file: label-ebios-risk-manager.yaml }
+          - { id: anssi-guide-hygiene, file: anssi-guide-hygiene.yaml }
+          - { id: anssi-mon-aide-cyber, file: anssi-mon-aide-cyber.yaml }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - run: python tools/convert_referentiels.py --out referentiels
-      - name: Commit des JSON générés
+      - name: Conversion
+        run: python tools/convert_one.py --id "${{ matrix.id }}" --file "${{ matrix.file }}" --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ref-${{ matrix.id }}
+          path: out/
+          if-no-files-found: ignore
+  assemble:
+    needs: convert
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: ref-*
+          merge-multiple: true
+      - name: Assemblage de referentiels/index.json
+        run: |
+          set -e
+          mkdir -p referentiels
+          cp artifacts/*.json referentiels/ 2>/dev/null || true
+          python3 - <<'PY'
+          import datetime, json, pathlib
+          frags = []
+          for p in sorted(pathlib.Path("referentiels").glob("*.meta.json")):
+              frags.append(json.loads(p.read_text(encoding="utf-8")))
+          index = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                   "referentiels": sorted(frags, key=lambda f: f["id"]), "echecs": []}
+          pathlib.Path("referentiels/index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          for p in pathlib.Path("referentiels").glob("*.meta.json"): p.unlink()
+          print("index.json :", len(frags), "referentiel(s)")
+          PY
+      - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add referentiels/
-          git diff --cached --quiet || (git commit -m "chore(référentiels): régénération des JSON depuis les YAML sources" && git push)
+          git diff --cached --quiet || (git commit -m "chore(referentiels): JSON regeneres depuis les YAML sources" && git push)
