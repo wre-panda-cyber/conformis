@@ -4,10 +4,16 @@ Outil d'analyse d'écart de conformité pour Willy Repusseau, consultant GRC/cyb
 
 ## Identité du produit
 
-- Application web statique servie par GitHub Pages depuis la branche main. Dépôt public.
+- Application web statique servie EN LOCAL par tools/serve_local.py (Lancer Conformis.command : 127.0.0.1 ; Lancer Conformis (LAN).command : LAN + jeton). Passage du dépôt en privé : action manuelle du propriétaire.
 - Cible principale : iPad Safari (portrait et paysage). Secondaire : Mac.
 - Aucun backend, aucun serveur, aucun Docker, aucun build, aucun bundler.
-- Bibliothèques via CDN : pdf.js, Tesseract.js, jsPDF + jspdf-autotable, mammoth (DOCX), SheetJS (XLSX).
+- Bibliothèques 100 % locales dans `vendor/` (19 fichiers, 33 Mo, aucun CDN ; manifeste sha256 dans vendor/manifest.json), liste exacte vérifiée dans vendor/manifest.json :
+  - vendor/pdf.min.js, vendor/pdf.worker.min.js (pdf.js 3.11.174)
+  - vendor/tesseract/tesseract.min.js, vendor/tesseract/worker.min.js (tesseract.js 5.1.1)
+  - vendor/tesseract/tesseract-core{,-simd,-lstm,-simd-lstm}.wasm{,.js} (tesseract.js-core 5.1.1, 6 cœurs)
+  - vendor/tessdata/fra.traineddata.gz (modèle OCR français)
+  - vendor/mammoth.browser.min.js (DOCX, 1.9.0), vendor/xlsx.full.min.js (XLSX, 0.18.5)
+  - vendor/jspdf.umd.min.js (2.5.1), vendor/jspdf.plugin.autotable.min.js (3.8.2), vendor/js-yaml.min.js (4.1.0)
 - Un seul utilisateur. Pas de multi-utilisateur, pas de portefeuille clients, pas de module DPO.
 - L'outil sert à PRODUIRE UN AUDIT et ses livrables, puis on archive. Pas de pilotage continu.
 - Une mission = un dossier autonome, dupliqué pour chaque nouvelle mission, qui ne bouge plus.
