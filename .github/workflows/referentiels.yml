@@ -16,7 +16,6 @@ jobs:
           - { id: iso27001-2022, file: iso27001-2022.yaml }
           - { id: nis2-annexe, file: annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml }
           - { id: rgpd, file: gdpr.yaml }
-          - { id: ebios-rm, file: label-ebios-risk-manager.yaml }
           - { id: anssi-guide-hygiene, file: anssi-guide-hygiene.yaml }
           - { id: anssi-mon-aide-cyber, file: anssi-mon-aide-cyber.yaml }
     steps:

@@ -1,6 +1,6 @@
 # Conformis
 
-Outil d'audit d'écart de conformité pour consultant GRC/cyber freelance : **ISO/IEC 27001:2022, annexe NIS2, RGPD, EBIOS RM, guide hygiène ANSSI, Mon Aide Cyber**.
+Outil d'audit d'écart de conformité pour consultant GRC/cyber freelance : **ISO/IEC 27001:2022, annexe NIS2, RGPD, guide hygiène ANSSI, Mon Aide Cyber**. Hors périmètre : l'analyse de risques EBIOS RM (dépôt séparé `ebios-atelier`), les avis juridiques, la certification.
 
 Application web **statique, sans backend, sans build, sans base de données**, servie **en local** par un petit serveur Python (bibliothèque standard). Cible principale : **iPad Safari**. Toutes les données de mission restent **sur l'appareil** (localStorage + IndexedDB) : aucune donnée client ne transite vers le dépôt ni vers un serveur. **Fonctionne sans aucune connexion internet** : zéro CDN, bibliothèques vendorisées dans `vendor/`, référentiels committés dans `referentiels/`.
 
@@ -31,9 +31,9 @@ L'app s'installe ensuite sur l'iPad : bouton Partager → **« Sur l'écran d'ac
 3. Onglet **Documents** → *Ajouter des documents* : PDF texte, PDF scanné (OCR français embarqué), photos, DOCX, XLSX/CSV, Markdown/texte. Découpage en sections.
 4. Onglet **Correspondance** → *Lancer la correspondance* : moteur **déterministe et hors ligne** (mots-clés + synonymes FR/EN). Score explicable, citation exacte. **Rien n'est validé automatiquement** : la grille est pré-remplie au statut « à examiner ».
 5. Onglet **Grille** : statut par exigence (couvert / partiel / absent / non applicable / à examiner), justification obligatoire pour partiel et non applicable, taux global et par chapitre, matrice de chaleur.
-6. Onglet **EBIOS RM** : 5 ateliers, échelles paramétrables, matrice vraisemblance × gravité, registre de la mission.
+6. *(Aucun onglet EBIOS RM : l'analyse de risques est hors périmètre de cet outil — voir dépôt séparé `ebios-atelier`. Les données EBIOS RM d'une mission ancienne restent conservées dans son fichier .conformis, en lecture seule.)*
 7. Onglet **Livrables** : note de cadrage, SOA, analyse d'écart, plan d'action priorisé, trame de PSSI, rapport d'audit — en **Markdown** (frontmatter YAML, prêt pour Obsidian) et **PDF** (jsPDF, généré sur l'appareil). Chaque livrable porte le **tampon des référentiels appliqués**.
-8. Onglet **Export** : la mission entière s'exporte en **un seul fichier .conformis** (référentiels figés, documents, grille, EBIOS, livrables, journal), dupliable dans Fichiers. Sur Mac : `python3 tools/extract_conformis.py mission.conformis` le déplie en dossier.
+8. Onglet **Export** : la mission entière s'exporte en **un seul fichier .conformis** (référentiels figés, documents, grille, données EBIOS RM éventuelles (conservées), livrables, journal), dupliable dans Fichiers. Sur Mac : `python3 tools/extract_conformis.py mission.conformis` le déplie en dossier.
 
 **Jeu d'essai complet** : [exemples/](exemples/README.md) (mission fictive Aparecio SARL, aucun document client réel).
 

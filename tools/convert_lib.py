@@ -13,7 +13,6 @@ SOURCES = [
     ("iso27001-2022", "iso27001-2022.yaml"),
     ("nis2-annexe", "annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml"),
     ("rgpd", "gdpr.yaml"),
-    ("ebios-rm", "label-ebios-risk-manager.yaml"),
     ("anssi-guide-hygiene", "anssi-guide-hygiene.yaml"),
     ("anssi-mon-aide-cyber", "anssi-mon-aide-cyber.yaml"),
 ]

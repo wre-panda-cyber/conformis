@@ -180,6 +180,18 @@ jobs:
           await page.click("#mCreate");
           await page.waitForSelector("#missionBadge:not(.hidden)", { timeout: 15000 });
           check(true, "mission créée et ouverte");
+          const navText = await page.evaluate(() => document.getElementById("tabs").innerText);
+          check(!/EBIOS/i.test(navText), "aucun onglet EBIOS dans la navigation");
+          await page.evaluate(() => { window.CONFORMIS.M.ebios = {atelier:"test", op:[{nom:"Risque test", v:3, g:4}]}; return window.CONFORMIS.saveCollection("ebios"); });
+          await page.click('button[data-v="export"]');
+          await page.waitForSelector("[data-exp]", { timeout: 15000 });
+          const dlP = page.waitForEvent("download", { timeout: 30000 });
+          await page.click("[data-exp]");
+          const bundleTxt = fs.readFileSync(await (await dlP).path(), "utf8");
+          check(bundleTxt.indexOf("Risque test") >= 0, "export .conformis conserve le bloc ebios sans perte");
+          await page.click('button[data-v="missions"]');
+          await page.waitForSelector("#missionBadge:not(.hidden)", { timeout: 15000 });
+          check((await page.innerText("#view")).indexOf("non modifiables dans cet outil") >= 0, "message « données EBIOS non modifiables » affiché");
           // 2. Embarquer ISO 27001:2022 (JSON local)
           await page.click('button[data-v="referentiels"]');
           await page.waitForSelector('[data-add="iso27001-2022"]', { timeout: 15000 });

@@ -1,12 +1,26 @@
 {
-  "comment": "Sources des référentiels : bibliothèques YAML ouvertes du projet CISO Assistant (plan des normes avec traductions FR). Noms de fichiers relevés exacts. L'app télécharge le YAML, le convertit sur l'appareil (deterministe, js-yaml) et le fige dans la mission avec version, date de publication, date de récupération et empreinte sha256. Le workflow GitHub Actions referentiels.yml produit en plus une copie JSON dans referentiels/ quand il est disponible.",
-  "base": "https://raw.githubusercontent.com/intuitem/ciso-assistant-community/main/backend/library/libraries/",
-  "referentiels": [
-    { "id": "iso27001-2022", "file": "iso27001-2022.yaml" },
-    { "id": "nis2-annexe", "file": "annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml" },
-    { "id": "rgpd", "file": "gdpr.yaml" },
-    { "id": "ebios-rm", "file": "label-ebios-risk-manager.yaml" },
-    { "id": "anssi-guide-hygiene", "file": "anssi-guide-hygiene.yaml" },
-    { "id": "anssi-mon-aide-cyber", "file": "anssi-mon-aide-cyber.yaml" }
-  ]
+ "comment":"Sources des référentiels : bibliothèques YAML ouvertes du projet CISO Assistant (plan des normes avec traductions FR). Noms de fichiers relevés exacts. L'app télécharge le YAML, le convertit sur l'appareil (deterministe, js-yaml) et le fige dans la mission avec version, date de publication, date de récupération et empreinte sha256. Le workflow GitHub Actions referentiels.yml produit en plus une copie JSON dans referentiels/ quand il est disponible.",
+ "base":"https://raw.githubusercontent.com/intuitem/ciso-assistant-community/main/backend/library/libraries/",
+ "referentiels":[
+  {
+   "id":"iso27001-2022",
+   "file":"iso27001-2022.yaml"
+  },
+  {
+   "id":"nis2-annexe",
+   "file":"annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml"
+  },
+  {
+   "id":"rgpd",
+   "file":"gdpr.yaml"
+  },
+  {
+   "id":"anssi-guide-hygiene",
+   "file":"anssi-guide-hygiene.yaml"
+  },
+  {
+   "id":"anssi-mon-aide-cyber",
+   "file":"anssi-mon-aide-cyber.yaml"
+  }
+ ]
 }
