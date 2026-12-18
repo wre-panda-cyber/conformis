@@ -90,10 +90,17 @@
   C.registerView({ id:"documents", title:"Documents", render:function(v){ return Promise.resolve().then(function(){
     if(!C.M){ v.innerHTML = '<div class="card"><p>Ouvre une mission d\'abord.</p></div>'; return; }
     var M = C.M;
-    var h = '<div class="card"><h1>Documents client</h1><p class="small muted">PDF texte ou scanné (OCR fr), DOCX, XLSX, images, Markdown. Découpage en sections, aucune perte : tout caractère ingéré est conservé.</p>';
-    h += '<p><button class="act" id="dAdd">Ajouter des documents</button></p>';
+    var h = '<div class="card"><h1>Documents client</h1>';
+    if(!M.docs.length){
+      h += '<p><b>Aucun document pour l\'instant.</b> Ajoutez les politiques, procédures et contrats du client.</p>';
+      h += '<p><button class="act" id="dAdd">Ajouter des documents</button></p>';
+      h += '<p class="small muted">Formats acceptés : PDF texte (testé en CI), Markdown (testé en CI), PDF scanné avec OCR français embarqué (moteur embarqué, non testé en CI), images avec OCR (non testé en CI), DOCX via mammoth embarqué (non testé en CI), XLSX/CSV via SheetJS embarqué (non testé en CI). Découpage en sections, aucune perte : tout caractère ingéré est conservé.</p>';
+    } else {
+      h += '<p class="small muted">PDF texte ou scanné (OCR fr), DOCX, XLSX, images, Markdown. Découpage en sections, aucune perte.</p>';
+      h += '<p><button class="act" id="dAdd">Ajouter des documents</button></p>';
+    }
     h += "<h2>Ingérés ("+M.docs.length+")</h2>";
-    if(!M.docs.length) h += "<p class=\"small muted\">Aucun document pour l'instant.</p>";
+    if(!M.docs.length) h += "<p class=\"small muted\">—</p>";
     else { h += "<table><tr><th>Fichier</th><th>Type</th><th>Sections</th><th>Ajouté le</th><th></th></tr>"; M.docs.forEach(function(d){ h += "<tr><td>"+C.esc(d.name)+"</td><td>"+C.esc(d.kind)+"</td><td>"+d.sections.length+"</td><td>"+C.fmtDate(d.addedAt)+"</td><td><button class=\"ghost\" data-view-doc=\""+d.id+"\">Consulter</button> <button class=\"ghost\" data-del-doc=\""+d.id+"\">Retirer</button></td></tr>"; }); h += "</table>"; }
     h += '</div><div id="docDetail"></div>';
     v.innerHTML = h;
