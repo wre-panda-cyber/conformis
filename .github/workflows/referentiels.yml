@@ -2,7 +2,7 @@ name: Référentiels
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/referentiels.yml", "tools/convert_lib.py", "tools/convert_one.py", "tools/convert_referentiels.py"]
+    paths: [".github/workflows/referentiels.yml", "tools/convert_lib.py", "tools/convert_one.py", "tools/assemble_index.py", "tools/convert_referentiels.py"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,13 +28,10 @@ jobs:
       - name: Conversion
         id: conv
         continue-on-error: true
-        run: python tools/convert_one.py --id "${{ matrix.id }}" --file "${{ matrix.file }}" --out out
-      - name: Trace echec
-        if: steps.conv.outcome == 'failure'
         run: |
           mkdir -p out
-          echo "ECHEC de la conversion pour ${{ matrix.id }}" > out/echec-${{ matrix.id }}.txt
-            - uses: actions/upload-artifact@v4
+          python tools/convert_one.py --id "${{ matrix.id }}" --file "${{ matrix.file }}" --out out 2> out/erreur-${{ matrix.id }}.txt || echo "ECHEC" >> out/erreur-${{ matrix.id }}.txt
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ref-${{ matrix.id }}
@@ -51,26 +48,13 @@ jobs:
           path: artifacts
           pattern: ref-*
           merge-multiple: true
-      - name: Assemblage de referentiels/index.json
+      - name: Assemblage
         run: |
           set -e
           mkdir -p referentiels
-          find artifacts -maxdepth 1 -name '*.json' -not -name 'echec-*' -exec cp {} referentiels/ ; 2>/dev/null || true
-          cat artifacts/echec-*.txt 2>/dev/null || true
-          python3 - <<'PY'
-          import datetime, json, pathlib
-          frags = []
-          for p in sorted(pathlib.Path("referentiels").glob("*.meta.json")):
-              frags.append(json.loads(p.read_text(encoding="utf-8")))
-          index = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-                   attendus = ["iso27001-2022", "nis2-annexe", "rgpd", "ebios-rm", "anssi-guide-hygiene", "anssi-mon-aide-cyber"]
-                   presents = [f["id"] for f in frags]
-                   echecs = [i for i in attendus if i not in presents] or (["toutes les sources ont echoue"] if not frags else [])
-                   "referentiels": sorted(frags, key=lambda f: f["id"]), "echecs": echecs}
-          pathlib.Path("referentiels/index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-          for p in pathlib.Path("referentiels").glob("*.meta.json"): p.unlink()
-          print("index.json :", len(frags), "referentiel(s)")
-          PY
+          cp artifacts/*.json referentiels/ 2>/dev/null || true
+          cat artifacts/erreur-*.txt 2>/dev/null || true
+          python3 tools/assemble_index.py referentiels
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
