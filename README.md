@@ -53,6 +53,28 @@ Le workflow [`.github/workflows/verifier.yml`](.github/workflows/verifier.yml) s
 
 Sur le Mac : couper le Wi-Fi / mode avion, lancer `Lancer Conformis.command`, ouvrir http://127.0.0.1:8765/ : l'app se charge (service worker + vendor/). Créer une mission, embarquer ISO 27001:2022 (JSON committé, zéro réseau), ingérer un document, lancer la correspondance, produire un livrable PDF. Même parcours sur iPad via Jump Desktop. Le équivalent automatisé tourne en CI (job `parcours hors-ligne`) ; documenter tout écart dans PROGRESSION.md.
 
+## Poids et contenu de `vendor/`
+
+**Taille totale : 33 Mo, 19 fichiers**, 100 % local (aucun CDN à l'exécution). Manifeste avec sha256 de chaque fichier : [vendor/manifest.json](vendor/manifest.json) (généré le 2026-12-18).
+
+| Dépendance | Version | Fichiers | Poids |
+|---|---|---|---|
+| pdf.js | pdfjs-dist 3.11.174 | `pdf.min.js`, `pdf.worker.min.js` | ~1,4 Mo |
+| Tesseract.js | tesseract.js 5.1.1 + tesseract.js-core 5.1.1 (6 cœurs wasm) | `tesseract/` | 29 Mo |
+| Modèle OCR français | @tesseract.js-data/fra 1.0.0 (4.0.0_best_int) | `tessdata/fra.traineddata.gz` | 696 Ko |
+| mammoth (DOCX) | 1.9.0 | `mammoth.browser.min.js` | 620 Ko |
+| SheetJS (XLSX/CSV) | xlsx 0.18.5 | `xlsx.full.min.js` | 864 Ko |
+| jsPDF + autotable | 2.5.1 + 3.8.2 | `jspdf.umd.min.js`, `jspdf.plugin.autotable.min.js` | ~396 Ko |
+| js-yaml | 4.1.0 | `js-yaml.min.js` | 40 Ko |
+
+**Régénération** : le workflow [`.github/workflows/vendor.yml`](.github/workflows/vendor.yml) retélécharge chaque fichier depuis son URL source (jsdelivr/npm), vérifie le sha256 et committe `vendor/` + `manifest.json`. Déclenchement : push modifiant `vendor.yml`, ou manuellement via l'onglet **Actions → Vendor → Run workflow** (`workflow_dispatch`). Ne jamais éditer `vendor/` à la main.
+
+**Politique de poids (mesuré le 2026-12-18)** : `vendor/` = **33 Mo (19 fichiers)** ; `.git` = **9,4 Mo** dont pack 8,68 MiB — le dépôt complet reste léger.
+
+- **Restent dans git** : tout `vendor/` (l'app doit marcher hors ligne au premier chargement, sans passer par le réseau) + `vendor/manifest.json` (sha256 de contrôle) + `referentiels/*.json` (figés, versionnés).
+- **Régénérables par workflow** (ne pas éditer à la main) : `vendor/` via le workflow `Vendor` ; `referentiels/*.json` via le workflow `Référentiels`. En cas de doute, supprimer et régénérer vaut mieux qu'un fichier édité à la main — mais **jamais de réécriture d'historique** pour alléger : on avance par de nouveaux commits.
+- **Limite** : si le pack dépasse ~50 Mo (ou un fichier unique ~10 Mo, ex. gros modèles OCR), passer par **Git LFS** pour les artefacts régénérables, ou publier les très gros binaires en **release GitHub** référencée par le workflow — jamais de données de mission dans le dépôt, quelles que soient les tailles.
+
 ## Outils Mac (dossier tools/)
 
 - `serve_local.py` : serveur local (voies 127.0.0.1 et LAN+jeton), bibliothèque standard uniquement.
