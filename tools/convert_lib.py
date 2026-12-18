@@ -17,7 +17,7 @@ SOURCES = [
     ("anssi-guide-hygiene", "anssi-guide-hygiene.yaml"),
     ("anssi-mon-aide-cyber", "anssi-mon-aide-cyber.yaml"),
 ]
-CONTROL_KEYS = {"reference_controls", "requirements"}
+CONTROL_KEYS = {"reference_controls", "requirements", "requirement_nodes", "controls", "mitigations", "implemented_requirements"}
 SECTION_KEYS = {"sections", "sub-sections", "requirement_groups", "objects"}
 
 
@@ -44,7 +44,7 @@ def collect(node, out, seen):
                 continue
             if key in CONTROL_KEYS and isinstance(val, list):
                 for entry in val:
-                    if isinstance(entry, dict) and entry.get("ref_id") and entry.get("name"):
+                    if isinstance(entry, dict) and entry.get("urn") and (entry.get("ref_id") or entry.get("name") or entry.get("description")):
                         urn = entry.get("urn")
                         if urn:
                             if urn in seen:

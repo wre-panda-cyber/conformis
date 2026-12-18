@@ -16,7 +16,17 @@ def main():
     args = ap.parse_args()
     url = lib.BASE + args.file
     print("Source :", url, file=sys.stderr)
-    raw = lib.fetch_yaml(url)
+    last = None
+    for i in range(3):
+        try:
+            raw = lib.fetch_yaml(url)
+            last = None
+            break
+        except Exception as e:
+            last = e
+            print("tentative", i + 1, "echouee :", e, file=sys.stderr)
+    if last is not None:
+        raise last
     parsed = yaml.safe_load(raw.decode("utf-8"))
     data = lib.convert(parsed, args.id, url)
     out = pathlib.Path(args.out)
