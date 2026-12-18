@@ -180,6 +180,11 @@ jobs:
           await page.click("#mCreate");
           await page.waitForSelector("#missionBadge:not(.hidden)", { timeout: 15000 });
           check(true, "mission créée et ouverte");
+          await page.click('button[data-v="documents"]');
+          await page.waitForSelector("#dAdd", { timeout: 15000 });
+          const docTxt = await page.innerText("#view");
+          check(docTxt.indexOf("Aucun document pour l\'instant") >= 0, "écran Documents vide : message d\'accueil affiché");
+          check(docTxt.indexOf("Formats acceptés") >= 0, "formats acceptés listés (testés / non testés en CI)");
           // 2. Embarquer ISO 27001:2022 (JSON local)
           await page.click('button[data-v="referentiels"]');
           await page.waitForSelector('[data-add="iso27001-2022"]', { timeout: 15000 });
